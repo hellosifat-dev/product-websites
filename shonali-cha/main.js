@@ -8,7 +8,9 @@ const film = $('#film');
 const chapters = $$('.ch', film);
 let scene = null, cur = 0, busy = false;
 
-boot({ solidAfter: () => film.getBoundingClientRect().bottom < 90 });
+// on narrow screens the hero copy and slider controls scroll up under the header, so give it a solid bar as soon as the page moves
+const narrow = matchMedia('(max-width: 960px)');
+boot({ solidAfter: () => film.getBoundingClientRect().bottom < 90 || (narrow.matches && scrollY > 24) });
 
 /* ---------- colours and slide copy ---------- */
 function applyColors(b) {
@@ -97,10 +99,16 @@ function chapterValue() {
   }
   return film.getBoundingClientRect().top > 0 ? 0 : chapters.length - 1;
 }
+const stepsEl = $('.steps');
+function stepsBand() {
+  if (!stepsEl || innerWidth / innerHeight < 0.8) return null;
+  const r = stepsEl.getBoundingClientRect();
+  return r.bottom < 0 || r.top > innerHeight ? null : [r.top - 18, r.bottom + 10];
+}
 let ticking = false;
 addEventListener('scroll', () => {
   if (ticking) return; ticking = true;
-  requestAnimationFrame(() => { ticking = false; if (scene) scene.setChapter(chapterValue()); });
+  requestAnimationFrame(() => { ticking = false; if (scene) { scene.setChapter(chapterValue()); scene.setBand(stepsBand()); } });
 }, { passive: true });
 
 /* ---------- brew timer ---------- */
@@ -252,7 +260,7 @@ document.addEventListener('visibilitychange', () => { if (!scene) return; if (do
     scene = s; window.__scene = s;
     document.body.classList.remove('no-webgl');
     clearTimeout(safety);
-    s.setChapter(chapterValue());
+    s.setChapter(chapterValue()); s.setBand(stepsBand());
     filmIO.observe(film);
     if (lifted) { s.go(cur, 1); s.intro(); s.start(); } else { s.start(); setTimeout(lift, reduced ? 0 : 200); }
   } catch (err) {

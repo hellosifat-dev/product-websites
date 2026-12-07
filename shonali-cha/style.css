@@ -488,3 +488,23 @@ address a { text-decoration-color: var(--saffron); text-underline-offset: 4px; d
 .inner main.checkout { padding-top: 130px; } .inner main.nf { padding-top: 120px; }
 @media (max-width: 700px) { .inner main.checkout { padding-top: 104px; } }
 .nf h1 { font-style: normal; font-weight: 800; }
+/* club: the orange band ends in a line of dark tea hills that rise into the reviews */
+.sec-club { padding-bottom: calc(clamp(80px, 9vw, 140px) + 70px); }
+.sec-club::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(70px, 9vw, 130px); pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 130' preserveAspectRatio='none'%3E%3Cpath d='M0 92C120 60 210 40 330 58s210 52 330 30 230-70 360-62 220 54 420 30V130H0z' fill='%23140B07' opacity='.45'/%3E%3Cpath d='M0 110c160-34 260-52 400-36s260 40 400 24 260-56 380-50 180 34 260 30V130H0z' fill='%23140B07'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat; }
+.sec-club .card-form { position: relative; z-index: 1; box-shadow: 0 30px 60px -30px rgba(36, 17, 2, .55); }
+
+/* polish: the brew card arrives as a whole instead of sliding in as an empty dark box */
+.timer-card[data-reveal] { opacity: 0; transform: translateY(60px) scale(.97); transition: opacity .8s var(--ease-out), transform .9s var(--ease-out); }
+.timer-card[data-reveal].in { opacity: 1; transform: none; }
+/* process steps sit on a soft frosted strip so they stay readable as the glass passes behind them */
+@media (min-width: 701px) {
+.panel-process .steps { position: relative; }
+.panel-process .steps::before { content: ''; position: absolute; inset: -14px -22px -18px; border-radius: 22px; background: color-mix(in srgb, var(--field) 70%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); z-index: -1; opacity: 0; transition: opacity .8s var(--ease-out); }
+.panel-process.in .steps::before { opacity: 1; }
+}
+/* mobile: the frosted chapter panels fade in with their copy rather than scrolling up empty */
+@media (max-width: 700px) {
+  .ch-garden .panel[data-reveal], .ch-process .panel[data-reveal] { opacity: 0; transform: translateY(40px); transition: opacity .7s var(--ease-out), transform .8s var(--ease-out); }
+  .ch-garden .panel[data-reveal].in, .ch-process .panel[data-reveal].in { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .timer-card[data-reveal], .ch-garden .panel[data-reveal], .ch-process .panel[data-reveal] { opacity: 1 !important; transform: none !important; } }

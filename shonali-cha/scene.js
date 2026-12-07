@@ -46,7 +46,9 @@ float maskF(){
   float d = length((p - uProd.xy) / uProd.zw);
   float m = 1.0 - smoothstep(1.1, 2.05, d);
   vec2 e = min(vUv, 1.0 - vUv);
-  return m * smoothstep(0.0, 0.06, min(e.x, e.y));
+  // feather the photo well inside its own edges so no rectangle shows against the colour field
+  float f = smoothstep(0.0, 0.2, e.x) * smoothstep(0.0, 0.1, e.y);
+  return m * f * f * (3.0 - 2.0 * f);
 }`;
 const PROD_MUL = PROD_COMMON + `
 void main(){
@@ -399,6 +401,12 @@ export async function createTeaScene(canvas, opts = {}) {
           }
         }
         let s = set.sc[k];
+        if (S.band && !single) {
+          // keep the process steps readable: hide pieces crossing the live text band (screen px)
+          const v = visAt(z), sy = (1 - (y - camera.position.y) / v.hh) * 0.5 * S.h, m = 34;
+          const b = clamp((sy - S.band[0] + m) / m, 0, 1) * clamp((S.band[1] + m - sy) / m, 0, 1);
+          s *= 1 - b;
+        }
         let spin = 0;
         if (entering && P < 1) {
           const lp = clamp((P - set.del[k] * 0.3) / 0.7, 0, 1), e = outCubic(lp);
@@ -557,6 +565,7 @@ export async function createTeaScene(canvas, opts = {}) {
     go(i, dir) { if (i === S.cur) return; slide(i, dir ?? (i > S.cur ? 1 : -1)); if (reduced) requestRender(); },
     next() { slide(S.cur + 1, 1); if (reduced) requestRender(); },
     prev() { slide(S.cur - 1, -1); if (reduced) requestRender(); },
+    setBand(b) { S.band = b; if (reduced || !S.running) requestRender(); },
     setChapter(c) { S.chapterT = c; if (reduced || !S.running) requestRender(); },
     setSteep(v) { S.steepT = v; if (reduced) requestRender(); },
     setPointer(x, y, active = true) { S.pointerT.set(x, y); S.pointerActive = active; },
