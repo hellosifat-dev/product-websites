@@ -9,7 +9,8 @@ export const DRINKS = [
     id: 'mango-lassi-glow', name: 'Mango Lassi Glow', word: 'mango', kit: 'mango', cat: 'lassi',
     price: 380, ml: 350, kcal: 240, sugar: 31, fibre: 2.1, protein: 7, vitC: 64, vegan: false,
     hi: '#FFC21A', lo: '#EE8400', letter: '#FFE58F', tint: '#FFE6A1', ink: 'dark',
-    photo: '1577680716097-9a565ddc2007', crop: { x: 0.04, y: 0.36, w: 0.84, h: 0.62 }, key: [0.1, 0.22], grey: 1,
+    photo: '1577680716097-9a565ddc2007', crop: { x: 0.04, y: 0.36, w: 0.84, h: 0.62 }, key: [0.1, 0.22], grey: 1.6,
+    erase: [[0.163, 0.613, 0.108, 0.08], [0.265, 0.632, 0.052, 0.08], [0.4, 0.545, 0.08, 0.032], [0.84, 0.86, 0.075, 0.08]],
     blurb: 'Rajshahi Himsagar mango, cold-set yoghurt and green cardamom. Thick, bright and gone too fast.',
     long: 'We blend ripe Himsagar flesh with yoghurt cultured overnight in our Gulshan kitchen, a pinch of green cardamom and a few saffron threads. No sugar, no syrup: the mango does all of it.',
     ing: [['Himsagar mango', 52], ['Yoghurt', 30], ['Cold water and ice', 14], ['Green cardamom', 2], ['Saffron and lime', 2]]
@@ -18,7 +19,7 @@ export const DRINKS = [
     id: 'beet-berry', name: 'Beet Berry', word: 'beet', kit: 'beet', cat: 'smoothie',
     price: 420, ml: 350, kcal: 165, sugar: 22, fibre: 4.6, protein: 3, vitC: 88, vegan: true,
     hi: '#D81E74', lo: '#860A42', letter: '#FF6FAE', tint: '#F8C3DB', ink: 'light',
-    photo: '1638176311291-36b0eacc6b08', crop: { x: 0.14, y: 0.17, w: 0.68, h: 0.75 }, key: [0.05, 0.15],
+    photo: '1638176311291-36b0eacc6b08', crop: { x: 0.14, y: 0.17, w: 0.68, h: 0.75 }, key: [0.085, 0.19],
     blurb: 'Earthy beetroot, strawberries and blueberries, blended with banana and a cool hit of mint.',
     long: 'Roasted-then-chilled beetroot gives this one its colour and a gentle sweetness. Strawberries and blueberries bring the tang, half a banana makes it silky, and fresh mint keeps it light.',
     ing: [['Strawberry', 30], ['Beetroot', 24], ['Blueberry', 18], ['Banana', 16], ['Coconut water', 10], ['Mint', 2]]
@@ -27,7 +28,7 @@ export const DRINKS = [
     id: 'green-detox', name: 'Green Detox', word: 'green', kit: 'green', cat: 'pressed',
     price: 390, ml: 350, kcal: 110, sugar: 14, fibre: 1.2, protein: 2, vitC: 72, vegan: true,
     hi: '#3DCC5C', lo: '#128A35', letter: '#9BF29E', tint: '#CDF3C6', ink: 'dark',
-    photo: '1638176066781-31ad97feacc9', crop: { x: 0.2, y: 0.13, w: 0.68, h: 0.8 }, key: [0.13, 0.27],
+    photo: '1638176066781-31ad97feacc9', crop: { x: 0.2, y: 0.13, w: 0.68, h: 0.8 }, key: [0.13, 0.27], blue: 1,
     blurb: 'Cucumber, green apple, lime and a sharp knob of ginger. Clean, cold and properly green.',
     long: 'Pressed from cucumber, green apple, spinach and kiwi, with lime and fresh ginger for bite. It is the bottle our regulars grab before the gym and again after lunch.',
     ing: [['Cucumber', 34], ['Green apple', 26], ['Spinach', 14], ['Kiwi', 12], ['Lime', 8], ['Ginger', 6]]

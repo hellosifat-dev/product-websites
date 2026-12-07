@@ -123,7 +123,8 @@ export async function initHero(createStage) {
     heroUI.style.setProperty('--vis', hv.toFixed(3));
     heroUI.classList.toggle('gone', hv < 0.05);
     chapters.forEach(ch => {
-      const k = +ch.dataset.ch, a = 1 - sstep(0.26, 0.48, Math.abs(s - k));
+      // hold each card for most of its stretch and hand over quickly at the midpoint, so no step reads as a ghost
+      const k = +ch.dataset.ch, a = 1 - sstep(0.4, 0.49, Math.abs(s - k));
       ch.style.setProperty('--a', a.toFixed(3));
       const on = a > 0.5;
       if (on !== ch.classList.contains('on')) ch.classList.toggle('on', on);

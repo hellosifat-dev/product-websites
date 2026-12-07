@@ -39,7 +39,8 @@ void main(){
 }`;
 
 const drinkFrag = /* glsl */`
-uniform sampler2D map, bgMap; uniform vec4 crop; uniform vec2 texel, keyR; uniform float opacity, feather, grey;
+uniform sampler2D map, bgMap; uniform vec4 crop; uniform vec2 texel, keyR; uniform float opacity, feather, grey, blue;
+uniform vec4 erase[4]; // soft ellipses (centre, radius in plane uv) where leftovers from the original photo are dropped
 varying vec2 vUv;
 float luma(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 void main(){
@@ -52,16 +53,19 @@ void main(){
   vec3 cc = cb / max(lc, 0.002), bc = b / lb;
   float subj = smoothstep(keyR.x, keyR.y, length(cc - bc) * smoothstep(0.004, 0.03, lc));
   float chroma = length(c - vec3(luma(c)));
+  subj *= 1.0 - blue * smoothstep(0.01, 0.06, cb.b - max(cb.r, cb.g)); // drop bluish backdrop seen through clear glass
   float r = lc / lb;
-  float band = grey * (1.0 - smoothstep(0.16, 0.34, vUv.y));
-  subj *= mix(1.0, smoothstep(0.08, 0.2, chroma) * (1.0 - smoothstep(0.98, 1.12, r)), band);
+  float band = min(grey, 1.0) * (1.0 - smoothstep(0.16, 0.34, vUv.y));
+  subj *= mix(1.0, smoothstep(0.08 * max(grey, 1.0), 0.2 * max(grey, 1.0), chroma) * (1.0 - smoothstep(0.98, 1.12, r)), band);
   float sh = smoothstep(0.08, 0.7, 1.0 - r) * 0.5;
   float hl = 0.0;
   vec4 neutral = vec4(vec3(hl), sh + hl);
   vec3 sat = mix(vec3(luma(c)), c, 1.12);
   vec4 col = mix(neutral, vec4(max(sat, 0.0), 1.0), subj);
   vec2 e = smoothstep(vec2(0.0), vec2(feather), vUv) * smoothstep(vec2(0.0), vec2(feather), 1.0 - vUv);
-  col *= e.x * e.y * opacity;
+  float er = 1.0;
+  for (int i = 0; i < 4; i++) { if (erase[i].z > 0.0) er *= smoothstep(0.7, 1.0, length((vUv - erase[i].xy) / erase[i].zw)); }
+  col *= e.x * e.y * opacity * er;
   vec3 straight = col.a > 0.0005 ? col.rgb / col.a : vec3(0.0);
   gl_FragColor = vec4(straight, col.a);
   #include <colorspace_fragment>
@@ -190,7 +194,8 @@ export async function createStage(o) {
             map: { value: tex }, bgMap: { value: backdropMap(im, cr) },
             crop: { value: new THREE.Vector4(cr.x, 1 - cr.y - cr.h, cr.w, cr.h) },
             texel: { value: new THREE.Vector2(1.2 / W, 1.2 / H) }, keyR: { value: new THREE.Vector2(...(d.key || [0.05, 0.16])) },
-            opacity: { value: 1 }, feather: { value: 0.07 }, grey: { value: d.grey || 0 }
+            opacity: { value: 1 }, feather: { value: 0.07 }, grey: { value: d.grey || 0 }, blue: { value: d.blue || 0 },
+            erase: { value: [0, 1, 2, 3].map(i => { const e = (d.erase || [])[i]; return e ? new THREE.Vector4((e[0] - cr.x) / cr.w, 1 - (e[1] - cr.y) / cr.h, e[2] / cr.w, e[3] / cr.h) : new THREE.Vector4(0, 0, 0, 0); }) }
           },
           vertexShader: vsUv, fragmentShader: drinkFrag, transparent: true, depthWrite: false, toneMapped: false,
           blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor
