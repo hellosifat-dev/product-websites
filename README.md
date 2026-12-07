@@ -1,0 +1,29 @@
+# Product and brand websites
+
+Launch and shop website demos for product brands. Each folder is a finished, multi-page site with its own live link. Plain HTML, CSS and JavaScript with no build step; some use three.js for 3D.
+
+Made by [Sifat Ahmed](https://sifat.codes). Browse every demo with previews at **https://sifat.codes/#websites**.
+
+| Site | What it is | Live |
+|---|---|---|
+| [Shonali Cha](shonali-cha) | Sylhet tea house: each blend in a glass on its own colour field, plus a build-your-blend tin | [shonali-cha.sifat.codes](https://shonali-cha.sifat.codes/) |
+| [Maison Noor](maison-noor) | Old Dhaka perfume house: a 3D glass bottle in a new colour world for each of four scents | [maison-noor.sifat.codes](https://maison-noor.sifat.codes/) |
+| [Rasa Press](rasa-press) | Dhaka cold-press juice bar: poster-bright slides with fruit flying around each drink, a bottle builder and delivery | [rasa-press.sifat.codes](https://rasa-press.sifat.codes/) |
+| [Sonora](sonora-audio) | Repairable headphones: launch and shop site with a 3D configurator you can take apart | [sonora-audio.sifat.codes](https://sonora-audio.sifat.codes/) |
+
+## Other collections
+
+- [portfolio-websites](https://github.com/hellosifat-dev/portfolio-websites)
+- [business-websites](https://github.com/hellosifat-dev/business-websites)
+- [saas-websites](https://github.com/hellosifat-dev/saas-websites)
+
+## Use them
+
+Free to use under the MIT license, including for client work. Copy a folder and serve it:
+
+    cd maison-noor
+    npx serve .
+
+Brands, people and contact details in the demos are fictional. Photos are from Unsplash.
+
+Instagram: [@sifat.ahmed_](https://www.instagram.com/sifat.ahmed_/) · Email: hello@sifat.email

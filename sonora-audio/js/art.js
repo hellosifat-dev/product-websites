@@ -1,0 +1,8 @@
+// Flat SVG drawings of each model, used for cards, the compare table and the no-WebGL fallback.
+export function artSVG(model, c) {
+  if (model === 'buds') {
+    return `<svg viewBox="0 0 200 150" aria-hidden="true"><rect x="50" y="78" width="100" height="56" rx="26" fill="${c.shell}"/><path d="M52 104h96" stroke="#15142a" stroke-opacity=".5" stroke-width="3"/><circle cx="74" cy="46" r="16" fill="${c.shell}"/><rect x="70" y="50" width="9" height="30" rx="4.5" fill="${c.shell}"/><circle cx="126" cy="46" r="16" fill="${c.shell}"/><rect x="121" y="50" width="9" height="30" rx="4.5" fill="${c.shell}"/><circle cx="74" cy="46" r="7" fill="${c.metal}"/><circle cx="126" cy="46" r="7" fill="${c.metal}"/></svg>`;
+  }
+  const air = model === 'air';
+  return `<svg viewBox="0 0 200 150" aria-hidden="true"><path d="${air ? 'M48 92c0-42 23-68 52-68s52 26 52 68' : 'M42 92c0-46 26-74 58-74s58 28 58 74'}" fill="none" stroke="${c.shell}" stroke-width="${air ? 8 : 11}" stroke-linecap="round"/><rect x="${air ? 32 : 24}" y="${air ? 82 : 78}" width="${air ? 34 : 40}" height="${air ? 52 : 62}" rx="${air ? 16 : 18}" fill="${c.shell}"/><rect x="${air ? 134 : 136}" y="${air ? 82 : 78}" width="${air ? 34 : 40}" height="${air ? 52 : 62}" rx="${air ? 16 : 18}" fill="${c.shell}"/><rect x="${air ? 60 : 58}" y="${air ? 88 : 86}" width="${air ? 9 : 10}" height="${air ? 40 : 46}" rx="5" fill="${c.soft}"/><rect x="${air ? 131 : 132}" y="${air ? 88 : 86}" width="${air ? 9 : 10}" height="${air ? 40 : 46}" rx="5" fill="${c.soft}"/><circle cx="${air ? 49 : 44}" cy="${air ? 108 : 109}" r="7" fill="none" stroke="${c.metal}" stroke-width="2"/><circle cx="${air ? 151 : 156}" cy="${air ? 108 : 109}" r="7" fill="none" stroke="${c.metal}" stroke-width="2"/></svg>`;
+}

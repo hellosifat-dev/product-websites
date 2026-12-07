@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your own blend | Shonali Cha</title>
+<meta name="description" content="Pick a Sylhet base tea, add up to three botanicals, name it and see your own tin turn in 3D before it goes in the cart.">
+<link rel="canonical" href="https://shonali-cha.sifat.codes/build.html">
+<meta name="theme-color" content="#140B07">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E8A33D'/%3E%3Cpath d='M18 44c0-16 10-26 28-28-1 17-11 28-28 28z' fill='%23241102'/%3E%3Cpath d='M20 42c6-7 12-13 22-22' stroke='%23E8A33D' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shonali Cha">
+<meta property="og:title" content="Build your own blend | Shonali Cha">
+<meta property="og:description" content="Pick a base, add botanicals, name your tin.">
+<meta property="og:url" content="https://shonali-cha.sifat.codes/build.html">
+<meta property="og:image" content="https://shonali-cha.sifat.codes/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build your own blend | Shonali Cha">
+<meta name="twitter:description" content="Pick a base, add botanicals, name your tin.">
+<meta name="twitter:image" content="https://shonali-cha.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Build your own blend","isPartOf":{"@type":"WebSite","name":"Shonali Cha","url":"https://shonali-cha.sifat.codes/"}}</script>
+</head>
+<body class="inner build">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" id="head">
+  <a class="brand" href="index.html" aria-label="Shonali Cha home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 48c0-20 13-33 36-35-2 22-14 35-36 35z" fill="currentColor"/><path d="M17 45c8-9 16-17 28-28" stroke="var(--brand-cut, #E8A33D)" stroke-width="2.6" fill="none"/></svg>
+    <span>Shonali Cha</span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="index.html#blends">Blends</a>
+    <a href="index.html#garden">Garden</a>
+    <a href="index.html#brew">Brew timer</a>
+    <a href="index.html#club">Tea club</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-build" href="build.html" aria-current="page">Build a blend</a>
+  </nav>
+  <div class="head-actions">
+    <button class="cart-btn" type="button" aria-controls="cart" aria-expanded="false"><span>Cart</span> <span class="cart-count" data-cart-count>0</span></button>
+    <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false"><span class="menu-lines" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+  </div>
+</header>
+
+<main id="main" class="builder">
+  <div class="builder-stage" id="tin-stage">
+    <canvas id="tin" aria-hidden="true"></canvas>
+    <div class="stage-fallback" aria-hidden="true"><div class="tin-fallback" id="tin-fallback">Your blend</div></div>
+    <p class="sr-only" id="tin-alt" aria-live="polite">A round tea tin with your blend name on the label.</p>
+    <div class="stage-caption hint"><span>Drag the tin to turn it</span><span id="cap-size">100 g tin</span></div>
+  </div>
+
+  <form class="builder-form" data-form="build" novalidate>
+    <div>
+      <p class="eyebrow">The blending table</p>
+      <h1>Build your own blend</h1>
+    </div>
+    <p class="intro">Start with one of our Sylhet teas, add up to three botanicals and give it a name. We blend it by hand in Srimangal the morning your order comes in.</p>
+
+    <fieldset>
+      <legend>1. Base tea</legend>
+      <div class="radio-list" id="bases"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Botanicals (up to three)</legend>
+      <div class="bot-list" id="bots"></div>
+      <p class="err" id="bots-err" role="alert"></p>
+    </fieldset>
+
+    <div class="field">
+      <label for="b-name">3. Name on the label</label>
+      <input id="b-name" name="blendname" maxlength="24" required autocomplete="off" placeholder="Monsoon Morning" aria-describedby="b-name-err">
+      <p class="err" id="b-name-err"></p>
+    </div>
+
+    <fieldset>
+      <legend>4. Label colour</legend>
+      <div class="swatches" id="swatches"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. Size</legend>
+      <div class="seg" id="b-sizes"></div>
+    </fieldset>
+
+    <div>
+      <p class="eyebrow">Flavour profile</p>
+      <div class="profile" id="profile"></div>
+    </div>
+
+    <div class="summary">
+      <div><p class="eyebrow">Your tin</p><strong id="b-price">৳480</strong></div>
+      <button class="btn btn-solid magnetic" type="submit">Add to cart</button>
+      <p class="form-ok" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-top">
+    <p class="foot-brand">Shonali Cha</p>
+    <p class="foot-line">Tea from the golden hills of Sylhet.</p>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="index.html#blends">Blends</a><a href="build.html">Build a blend</a><a href="index.html#brew">Brew timer</a><a href="index.html#club">Tea club</a><a href="index.html#faq">FAQ</a><a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+  <div class="foot-bottom">
+    <p>© 2026 Shonali Cha. A fictional brand. Photos from Unsplash.</p>
+    <p class="credit">Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p>
+  </div>
+</footer>
+<script type="module" src="build.js"></script>
+</body>
+</html>

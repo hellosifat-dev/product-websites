@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout | Shonali Cha</title>
+<meta name="description" content="Check your Shonali Cha order, pick delivery and pay on arrival. This is a demo checkout and no data leaves your browser.">
+<link rel="canonical" href="https://shonali-cha.sifat.codes/checkout.html">
+<meta name="theme-color" content="#140B07">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E8A33D'/%3E%3Cpath d='M18 44c0-16 10-26 28-28-1 17-11 28-28 28z' fill='%23241102'/%3E%3Cpath d='M20 42c6-7 12-13 22-22' stroke='%23E8A33D' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shonali Cha">
+<meta property="og:title" content="Checkout | Shonali Cha">
+<meta property="og:description" content="Loose-leaf tea from Sylhet, delivered across Bangladesh.">
+<meta property="og:url" content="https://shonali-cha.sifat.codes/checkout.html">
+<meta property="og:image" content="https://shonali-cha.sifat.codes/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Checkout | Shonali Cha">
+<meta name="twitter:description" content="Loose-leaf tea from Sylhet, delivered across Bangladesh.">
+<meta name="twitter:image" content="https://shonali-cha.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Checkout","isPartOf":{"@type":"WebSite","name":"Shonali Cha","url":"https://shonali-cha.sifat.codes/"}}</script>
+</head>
+<body class="inner checkout-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" id="head">
+  <a class="brand" href="index.html" aria-label="Shonali Cha home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 48c0-20 13-33 36-35-2 22-14 35-36 35z" fill="currentColor"/><path d="M17 45c8-9 16-17 28-28" stroke="var(--brand-cut, #E8A33D)" stroke-width="2.6" fill="none"/></svg>
+    <span>Shonali Cha</span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="index.html#blends">Blends</a>
+    <a href="index.html#garden">Garden</a>
+    <a href="index.html#brew">Brew timer</a>
+    <a href="index.html#club">Tea club</a>
+    <a href="index.html#contact">Contact</a>
+    <a class="nav-build" href="build.html">Build a blend</a>
+  </nav>
+  <div class="head-actions">
+    <button class="cart-btn" type="button" aria-controls="cart" aria-expanded="false"><span>Cart</span> <span class="cart-count" data-cart-count>0</span></button>
+    <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false"><span class="menu-lines" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+  </div>
+</header>
+
+<main id="main" class="checkout">
+  <div>
+    <p class="eyebrow">Demo checkout</p>
+    <h1>Checkout</h1>
+    <p class="co-note">This is a demonstration shop. Nothing is charged and nothing you type leaves this page.</p>
+    <p class="err" id="co-empty" role="alert"></p>
+    <form data-form="checkout" novalidate id="co-form">
+      <div class="co-grid">
+        <div class="field">
+          <label for="o-name">Full name</label>
+          <input id="o-name" name="name" autocomplete="name" required aria-describedby="o-name-err">
+          <p class="err" id="o-name-err"></p>
+        </div>
+        <div class="field">
+          <label for="o-email">Email</label>
+          <input id="o-email" name="email" type="email" autocomplete="email" required aria-describedby="o-email-err">
+          <p class="err" id="o-email-err"></p>
+        </div>
+        <div class="field">
+          <label for="o-phone">Mobile number</label>
+          <input id="o-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="01712 345678" required aria-describedby="o-phone-err">
+          <p class="err" id="o-phone-err"></p>
+        </div>
+        <div class="field">
+          <label for="o-city">City</label>
+          <select id="o-city" name="city" required aria-describedby="o-city-err">
+            <option value="">Choose a city</option>
+            <option>Dhaka</option><option>Chattogram</option><option>Sylhet</option><option>Srimangal</option><option>Khulna</option><option>Rajshahi</option><option>Barishal</option><option>Rangpur</option>
+          </select>
+          <p class="err" id="o-city-err"></p>
+        </div>
+        <div class="field full">
+          <label for="o-addr">Street address</label>
+          <input id="o-addr" name="address" autocomplete="street-address" required aria-describedby="o-addr-err">
+          <p class="err" id="o-addr-err"></p>
+        </div>
+        <div class="field">
+          <label for="o-post">Postcode</label>
+          <input id="o-post" name="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="4" required aria-describedby="o-post-err">
+          <p class="err" id="o-post-err"></p>
+        </div>
+        <fieldset class="full">
+          <legend>Delivery</legend>
+          <div class="radio-list" id="o-ship">
+            <label><input type="radio" name="ship" value="standard" checked>Standard, 2 to 4 days<small id="ship-std">৳80</small></label>
+            <label><input type="radio" name="ship" value="express">Express in Dhaka and Sylhet, next day<small>৳180</small></label>
+          </div>
+        </fieldset>
+        <fieldset class="full">
+          <legend>Payment</legend>
+          <div class="radio-list">
+            <label><input type="radio" name="pay" value="cod" checked>Cash on delivery</label>
+            <label><input type="radio" name="pay" value="pickup">Pay at pickup, Srimangal tea house</label>
+          </div>
+        </fieldset>
+        <label class="check full"><input type="checkbox" name="gift" id="o-gift"> Wrap it as a gift and leave out the prices</label>
+      </div>
+      <p style="margin-top:24px"><button class="btn btn-solid magnetic" type="submit">Place demo order</button></p>
+      <p class="err" id="co-err" role="alert"></p>
+    </form>
+    <div class="done-card" id="done" hidden tabindex="-1">
+      <p class="eyebrow" style="color:#241102">Order received</p>
+      <h2>Thank you, the kettle is on.</h2>
+      <p id="done-text"></p>
+      <a class="btn btn-solid" href="index.html#blends">Back to the blends</a>
+    </div>
+  </div>
+  <aside class="co-summary" aria-labelledby="sum-title">
+    <h2 id="sum-title">Your order</h2>
+    <ul class="co-lines" id="co-items"></ul>
+    <hr style="border:0;border-top:1px solid var(--line);width:100%">
+    <ul class="co-lines" id="co-totals"></ul>
+    <button class="btn btn-line" type="button" id="edit-cart">Edit cart</button>
+  </aside>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-top">
+    <p class="foot-brand">Shonali Cha</p>
+    <p class="foot-line">Tea from the golden hills of Sylhet.</p>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="index.html#blends">Blends</a><a href="build.html">Build a blend</a><a href="index.html#brew">Brew timer</a><a href="index.html#club">Tea club</a><a href="index.html#faq">FAQ</a><a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+  <div class="foot-bottom">
+    <p>© 2026 Shonali Cha. A fictional brand. Photos from Unsplash.</p>
+    <p class="credit">Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p>
+  </div>
+</footer>
+<script type="module" src="checkout.js"></script>
+</body>
+</html>

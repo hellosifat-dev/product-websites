@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · Sonora</title>
+<meta name="description" content="Review your Sonora order and enter delivery details. Nothing is charged until your order ships.">
+<link rel="canonical" href="https://sonora-audio.sifat.codes/checkout.html">
+<meta name="theme-color" content="#e9e8ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27%2317162a%27%2F%3E%3Cpath%20d%3D%27M16%2038a16%2016%200%200%201%2032%200%27%20fill%3D%27none%27%20stroke%3D%27%23e9e8ef%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%2F%3E%3Crect%20x%3D%2711%27%20y%3D%2734%27%20width%3D%2711%27%20height%3D%2718%27%20rx%3D%275%27%20fill%3D%27%23c2401a%27%2F%3E%3Crect%20x%3D%2742%27%20y%3D%2734%27%20width%3D%2711%27%20height%3D%2718%27%20rx%3D%275%27%20fill%3D%27%23c2401a%27%2F%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sonora">
+<meta property="og:title" content="Checkout · Sonora">
+<meta property="og:description" content="Review your Sonora order and enter delivery details. Nothing is charged until your order ships.">
+<meta property="og:url" content="https://sonora-audio.sifat.codes/checkout.html">
+<meta property="og:image" content="https://sonora-audio.sifat.codes/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Checkout · Sonora">
+<meta name="twitter:description" content="Review your Sonora order and enter delivery details. Nothing is charged until your order ships.">
+<meta name="twitter:image" content="https://sonora-audio.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="nav-in">
+    <a class="logo" href="index.html" aria-label="Sonora home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 24a12 12 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><rect x="4.5" y="21" width="8" height="13" rx="3.6" fill="var(--signal)"/><rect x="27.5" y="21" width="8" height="13" rx="3.6" fill="var(--signal)"/></svg>
+      <span>sonora</span>
+    </a>
+    <nav class="links" id="menu" aria-label="Main">
+      <a href="product.html?id=one">Sonora One</a>
+      <a href="index.html#lineup">Lineup</a>
+      <a href="compare.html">Compare</a>
+      <a href="support.html">Support</a>
+      <a class="menu-cta" href="index.html#preorder">Pre-order Sonora One</a>
+    </nav>
+    <button class="cart-btn" type="button" data-cart-open aria-controls="cart" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="cart-word">Cart</span><span class="sr-only" data-cart-label>Cart, 0 items</span><span class="cart-count" data-cart-count hidden>0</span></button>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="sr-only">Menu</span><span class="bars" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="page checkout">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="index.html">Home</a></li>
+        <li><span aria-current="page">Checkout</span></li>
+      </ol>
+    </nav>
+    <div class="page-head">
+      <h1>Checkout</h1>
+      <p>Delivery details only. No card is needed today: we email a secure payment link when your order is ready to ship.</p>
+    </div>
+
+    <div class="checkout-empty" data-empty hidden>
+      <h2>Your cart is empty</h2>
+      <p>Add a pair first, then come back here to finish your order.</p>
+      <p class="actions"><a class="btn btn-signal btn-lg" href="product.html?id=one">Configure Sonora One</a><a class="btn btn-ghost btn-lg" href="compare.html">Compare models</a></p>
+    </div>
+
+    <div class="checkout-grid" data-checkout>
+      <form class="checkout-form" data-form="checkout" novalidate>
+        <div class="error-summary" data-errors tabindex="-1" hidden>
+          <h2>Please check these details</h2>
+          <ul></ul>
+        </div>
+
+        <fieldset class="form-block">
+          <legend><span class="step-no" aria-hidden="true">1</span>Contact</legend>
+          <div class="field-row">
+            <div class="field">
+              <label for="c-email">Email</label>
+              <input id="c-email" name="email" type="email" autocomplete="email" required aria-describedby="c-email-err">
+              <p class="error" id="c-email-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="c-phone">Phone <span class="muted">optional, for the courier</span></label>
+              <input id="c-phone" name="phone" type="tel" autocomplete="tel" aria-describedby="c-phone-err">
+              <p class="error" id="c-phone-err" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-block">
+          <legend><span class="step-no" aria-hidden="true">2</span>Delivery address</legend>
+          <div class="field">
+            <label for="c-name">Full name</label>
+            <input id="c-name" name="name" type="text" autocomplete="name" required aria-describedby="c-name-err">
+            <p class="error" id="c-name-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="c-line1">Street address</label>
+            <input id="c-line1" name="line1" type="text" autocomplete="address-line1" required aria-describedby="c-line1-err">
+            <p class="error" id="c-line1-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="c-line2">Apartment, floor or building <span class="muted">optional</span></label>
+            <input id="c-line2" name="line2" type="text" autocomplete="address-line2">
+          </div>
+          <div class="field-row three">
+            <div class="field">
+              <label for="c-city">City</label>
+              <input id="c-city" name="city" type="text" autocomplete="address-level2" required aria-describedby="c-city-err">
+              <p class="error" id="c-city-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="c-postal">Postal code</label>
+              <input id="c-postal" name="postal" type="text" autocomplete="postal-code" required aria-describedby="c-postal-err">
+              <p class="error" id="c-postal-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="c-country">Country</label>
+              <select id="c-country" name="country" autocomplete="country-name" required aria-describedby="c-country-err">
+                <option value="">Choose</option>
+                <option>Australia</option>
+                <option>Bangladesh</option>
+                <option>Canada</option>
+                <option>Germany</option>
+                <option>India</option>
+                <option>Japan</option>
+                <option>Netherlands</option>
+                <option>Portugal</option>
+                <option>Singapore</option>
+                <option>United Kingdom</option>
+                <option>United States</option>
+              </select>
+              <p class="error" id="c-country-err" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-block">
+          <legend><span class="step-no" aria-hidden="true">3</span>Delivery speed</legend>
+          <div class="ship-opts">
+            <label class="opt-card"><input type="radio" name="ship" value="standard" checked><span class="opt-name">Standard</span><span class="opt-note">3 to 5 working days after dispatch</span><span class="opt-delta">Free</span></label>
+            <label class="opt-card"><input type="radio" name="ship" value="express"><span class="opt-name">Express</span><span class="opt-note">1 to 2 working days after dispatch</span><span class="opt-delta">+$15</span></label>
+          </div>
+        </fieldset>
+
+        <label class="check"><input type="checkbox" name="news"> Send me care tips and repair guides (about once a month)</label>
+        <button class="btn btn-signal btn-lg btn-block" type="submit" data-place>Place order</button>
+        <p class="fine">Placing an order takes no payment. You can cancel any item before it ships.</p>
+      </form>
+
+      <aside class="order-summary" aria-labelledby="sum-title">
+        <h2 id="sum-title">Order summary</h2>
+        <ul class="sum-list" data-sum-list></ul>
+        <dl class="sum-lines">
+          <div><dt>Subtotal</dt><dd data-sum="subtotal">$0</dd></div>
+          <div><dt>Delivery</dt><dd data-sum="ship">Free</dd></div>
+          <div class="sum-total"><dt>Total</dt><dd data-sum="total">$0</dd></div>
+        </dl>
+        <p class="fine">Taxes and duties are included for every country we ship to.</p>
+        <button class="btn btn-ghost btn-block" type="button" data-cart-open aria-controls="cart" aria-expanded="false">Edit cart</button>
+      </aside>
+    </div>
+
+    <section class="order-done" data-done tabindex="-1" hidden aria-labelledby="done-title">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="var(--signal)"/><path d="M14 25l7 7 13-15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2 id="done-title">Thank you, your order is in</h2>
+      <p class="order-no">Order number <strong data-done="no"></strong></p>
+      <p data-done="text"></p>
+      <ul class="sum-list" data-done="items"></ul>
+      <p class="actions"><a class="btn btn-ghost btn-lg" href="index.html">Back to Sonora</a><a class="btn btn-ghost btn-lg" href="support.html#warranty">Register your warranty</a></p>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="index.html" aria-label="Sonora home">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 24a12 12 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><rect x="4.5" y="21" width="8" height="13" rx="3.6" fill="var(--signal)"/><rect x="27.5" y="21" width="8" height="13" rx="3.6" fill="var(--signal)"/></svg>
+        <span>sonora</span>
+      </a>
+      <p>Headphones you can open, repair and keep. Designed in Porto, assembled in Braga.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="product.html?id=one">Sonora One</a>
+      <a href="product.html?id=air">Sonora Air</a>
+      <a href="product.html?id=buds">Sonora Buds</a>
+      <a href="compare.html">Compare</a>
+      <a href="support.html">Support</a>
+      <a href="support.html#warranty">Warranty</a>
+    </nav>
+    <div class="foot-contact">
+      <a href="mailto:care@sonora-one.audio">care@sonora-one.audio</a>
+      <a href="tel:+351220001234">+351 22 000 1234</a>
+    </div>
+  </div>
+  <div class="wrap foot-base">
+    <p>&copy; 2026 Sonora</p>
+    <p>Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p>
+  </div>
+</footer>
+
+<script type="module" src="js/checkout.js"></script>
+</body>
+</html>
