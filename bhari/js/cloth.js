@@ -1,37 +1,26 @@
 // One garment on one hanger: the sewn mesh, its cloth, its swing.
 // A small sheet of particles (7 x 9) is simulated; the detailed mesh is bent by that sheet in the vertex shader.
 import * as THREE from '../vendor/three.min.js';
-import { ARM, SHORT } from './sew.js';
 
 const NX = 7, NY = 9, W = 0.98, H = 0.74;           // particles, and the size of the sheet in metres
 const UX = 19, UY = 25;                              // the same sheet, smoothed for the shader
 const DX = W / (NX - 1), DY = H / (NY - 1);
 
-/* ---------- meshes are sewn once per pattern ---------- */
-const cache = new Map(), waiting = new Map(), team = []; let seq = 0;
-export function pattern(o, res) {
-  const key = JSON.stringify([o, res]);
-  if (cache.has(key)) return cache.get(key);
-  const p = new Promise((ok) => {
-    const done = (m) => {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(m.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.nor, 3));
-      g.setAttribute('aAo', new THREE.BufferAttribute(m.ao, 1)); g.setAttribute('aKind', new THREE.BufferAttribute(m.kind, 1));
-      g.setIndex(new THREE.BufferAttribute(m.index, 1)); ok(g);
-    };
-    const here = () => import('./sew.js').then((s) => done(s.sew(o, res)));
-    try {
-      const size = Math.min(3, Math.max(1, (navigator.hardwareConcurrency || 4) - 1));
-      if (team.length < size) {
-        const w = new Worker(new URL('./cut.js', import.meta.url), { type: 'module' }); team.push(w);
-        w.onmessage = (e) => { const f = waiting.get(e.data.id); waiting.delete(e.data.id); if (f) f(e.data.m); };
-        w.onerror = () => { const all = [...waiting.values()]; waiting.clear(); all.forEach((f) => f(null)); };
-      }
-      const worker = team[seq % team.length];
-      const id = ++seq; waiting.set(id, (m) => (m ? done(m) : here())); worker.postMessage({ id, o, res });
-    } catch (err) { here(); }
+/* ---------- the clothes were cut, sewn and hung by tools/tailor.mjs; here they are only unpacked ---------- */
+const cache = new Map();
+export const cutOf = (c) => (c.shell ? 'shell' : c.hood ? (c.zip ? 'zip' : 'hoodie') : c.collar === 'shirt' ? 'jacket' : c.collar === 'rib' ? 'bomber' : c.short ? 'tee' : 'crew');
+export function pattern(o) {
+  const key = cutOf(o); if (cache.has(key)) return cache.get(key);
+  const p = fetch(new URL(`../cloth/${key}.cloth`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(key + ' ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then((b) => {
+    const hd = new DataView(b).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hd))), { n, i: m } = info, d = new Uint8Array(b, 4 + hd); let at = 0;
+    // differences, high bytes first, then low bytes
+    const words = (to, step, off) => { let p = 0; for (let i = 0; i < n; i++) { const z = d[at + i] << 8 | d[at + n + i]; p += (z >>> 1) ^ -(z & 1); to[i * step + off] = p * 4; } at += n * 2; }, bytes = (to, off) => { let p = 0; for (let i = 0; i < n; i++) { p = (p + d[at + i]) & 255; to[i * 4 + off] = p; } at += n; };
+    const pos = new Int16Array(n * 4), pat = new Int16Array(n * 2), nor = new Int8Array(n * 4), meta = new Uint8Array(n * 4), idx = new Uint16Array(m), g = new THREE.BufferGeometry();
+    for (let k = 0; k < 3; k++) words(pos, 4, k); for (let k = 0; k < 2; k++) words(pat, 2, k); for (let k = 0; k < 3; k++) bytes(nor, k); for (let k = 0; k < 4; k++) bytes(meta, k);
+    let top = -1; for (let i = 0; i < m; i++) { const c = d[at + i] << 8 | d[at + m + i]; idx[i] = c ? top + 1 - c : ++top; }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 4, true)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aPat', new THREE.BufferAttribute(pat, 2, true)); g.setAttribute('aMeta', new THREE.BufferAttribute(meta, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.userData = info; return g;
   });
-  cache.set(key, p); return p;
+  cache.set(key, p); p.catch(() => cache.delete(key)); return p;
 }
 
 /* ---------- fabric ---------- */
@@ -52,9 +41,9 @@ export function noiseTexture() {
 }
 
 const VERT = `
-attribute float aAo; attribute float aKind;
+attribute vec2 aPat; attribute vec4 aMeta;
 uniform sampler2D uSheet; uniform float uFit; uniform float uNod;
-varying vec3 vR; varying vec3 vRN; varying float vAo; varying float vKind;
+varying vec3 vR; varying vec2 vT; varying vec4 vM; varying float vPiece; varying float vKind;
 vec3 shp(vec2 u){ return texture2D(uSheet, (u * vec2(${UX - 1}.0, ${UY - 1}.0) + 0.5) / vec2(${UX}.0, ${UY}.0)).xyz; }
 void bend(vec3 p, vec3 n, out vec3 P, out vec3 Nn){
   if (p.y > -0.02) { float a = uNod * smoothstep(-0.02, 0.2, p.y); float c = cos(a), s = sin(a); p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c); n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c); }
@@ -64,74 +53,86 @@ void bend(vec3 p, vec3 n, out vec3 P, out vec3 Nn){
   vec3 No = normalize(cross(Tu, Tv));
   P = shp(q) + No * p.z * uFit + Tv * (q.y - u.y) * ${H} + Tu * (u.x - q.x) * ${W};
   Nn = normalize(normalize(Tu) * n.x + normalize(Tv) * n.y + No * n.z);
-}`;
+}
+void tell(vec3 p){ vR = p; vT = aPat; float m = floor(aMeta.x * 255.0 + 0.5); vKind = floor(m / 8.0); vPiece = m - vKind * 8.0; vM = aMeta; }`;
 
+// Seams, ribs, stitches and print are drawn in the flat pattern (vT, metres), so they bend with every fold.
 const FRAG = `
-varying vec3 vR; varying vec3 vRN; varying float vAo; varying float vKind;
+varying vec3 vR; varying vec2 vT; varying vec4 vM; varying float vPiece; varying float vKind;
 uniform vec3 uBody, uBody2, uTrim, uSleeve, uLining, uCord, uInk, uInkB; uniform float uDye, uWet, uFuzzy, uGlow, uRev, uInkOn;
-uniform sampler2D uFz, uFront, uBack; uniform vec4 uRectF, uRectB, uCutA, uCutB; uniform vec2 uHasP;
-float gBump; float gMetal; float gRough; float gPrint;
-float groove(float d){ float w = fwidth(d) + 0.0011; return 1.0 - smoothstep(0.0, w, abs(d)); }
-float stitch(float d, float along){ float w = fwidth(d) * 0.75 + 0.0007; float l = 1.0 - smoothstep(w * 0.5, w * 1.5, abs(abs(d) - 0.0058)); float f = fwidth(along) * 220.0; float dash = smoothstep(0.25 - f, 0.25 + f, abs(fract(along * 220.0) - 0.5) * 1.6); return l * mix(dash, 0.6, clamp(f * 2.0, 0.0, 1.0)); }
-void cloth(inout vec3 col){
-  vec3 p = vR; float ax = abs(p.x); bool fr = vRN.z > 0.0; vec2 q = fr ? p.xy : vec2(-p.x, p.y);
-  float fz = texture2D(uFz, vec2(p.x + p.z * 0.7, p.y) * 9.0).r, fz2 = texture2D(uFz, vec2(p.x - p.z * 0.6, p.y) * 2.3 + 0.3).g, mel = texture2D(uFz, vec2(p.x + p.z, p.y) * 0.8).b;
+uniform sampler2D uFz, uFront, uBack; uniform vec4 uRectF, uRectB, uPatA, uPatB, uPatC; uniform vec2 uHasP;
+float gBump, gMetal, gRough, gPrint, gOpen;
+float groove(float d){ float w = fwidth(d) + 0.0009; return (1.0 - smoothstep(0.0, w, abs(d))) * min(1.0, 0.0022 / w); }
+float stitch(float d, float along){ float w = fwidth(d) * 0.75 + 0.0005; float l = (1.0 - smoothstep(w * 0.5, w * 1.5, abs(abs(d) - 0.0042))) * min(1.0, 0.0011 / w); float f = fwidth(along) * 330.0; float dash = smoothstep(0.2 - f, 0.2 + f, abs(fract(along * 330.0) - 0.5) * 1.5); return l * mix(dash, 0.6, clamp(f * 2.0, 0.0, 1.0)); }
+float wave(float x, float k){ float f = fwidth(x) * k; return sin(x * k) * (1.0 - smoothstep(0.7, 2.6, f)); }
+float pk(float d, float along, float n){ return exp(-d * d / 0.00022) * (n - 0.5); } // cloth puckers along a seam
+void cloth(inout vec3 col, bool facing){
+  vec2 p = vT; float ax = abs(p.x); bool body = vPiece < 2.5, fr = vPiece < 1.5, hood = vPiece > 2.5 && vPiece < 4.5, neck = vPiece > 4.5; vec2 q = fr ? p : vec2(-p.x, p.y);
+  vec2 tex = p + vec2(vPiece * 0.37, vPiece * 0.21);
+  float fz = texture2D(uFz, tex * 11.0).r, fz2 = texture2D(uFz, tex * 3.1 + 0.3).g, mel = texture2D(uFz, tex * 0.9).b, fine = texture2D(uFz, tex * vec2(47.0, 19.0)).r, puck = texture2D(uFz, tex * 8.0 + 0.6).g;
+  gOpen = facing ? vM.y : neck ? max(vM.y, vM.z) : vM.z;
   // dye climbs from the hem
-  float climb = mix(-0.86, 0.5, uDye) + (fz2 - 0.5) * 0.10; vec3 base = mix(uBody, uBody2, smoothstep(climb + 0.012, climb - 0.012, p.y));
-  float wetline = smoothstep(climb - 0.10, climb, p.y) * smoothstep(climb + 0.012, climb, p.y) * step(0.0005, uDye) * step(uDye, 0.999);
-  base *= 1.0 - wetline * 0.45; col = base;
-  gMetal = 0.0; gRough = 0.93; gBump = (fz - 0.5) * 0.00055 + (fz2 - 0.5) * 0.0012; gPrint = 0.0;
-  vec2 B = uCutA.zw, C = uCutB.xy; float hasCuff = uCutB.z, hasHem = uCutB.w;
-  float hole = ax - mix(0.196, 0.250, smoothstep(-0.05, -0.30, p.y)) - 0.004 * smoothstep(-0.30, -0.4, p.y);
-  col = mix(col, uSleeve.x < -0.5 ? base : uSleeve, smoothstep(-0.0008, 0.0008, hole) * step(p.y, 0.0));
-  float armv = step(-0.290, p.y) * step(p.y, -0.01);
-  float g = groove(hole) * armv, st = stitch(hole, p.y) * armv * 0.6, rib = 0.0;
-  vec2 d = normalize(C - B); float al = dot(vec2(ax, p.y) - B, d) / length(C - B); float ac = dot(vec2(ax, p.y) - B, vec2(-d.y, d.x));
-  if (hasCuff > 0.5 && ax > 0.27) { float e = al - 0.775; rib = max(rib, smoothstep(-0.004, 0.004, e)); g = max(g, groove(e * 0.26)); if (e > 0.0) gBump += 0.0016 * sin((ac + p.z * 1.2) * 900.0) * smoothstep(0.0, 0.03, e); }
-  if (hasHem > 0.5 && ax < 0.275 && p.y < -0.5) { float e = -0.632 - p.y; rib = max(rib, smoothstep(-0.001, 0.001, e)); g = max(g, groove(e)); st = max(st, stitch(e + 0.008, p.x) * 0.7); if (e > 0.0) gBump += 0.0018 * sin((p.x + p.z * 0.35 * sign(p.x)) * 800.0); }
-  if (hasHem < 0.5 && p.y < -0.5 && ax < 0.28) st = max(st, stitch(p.y + 0.678, p.x) * 0.9);
-  if (hasCuff < 0.5 && ax > 0.25) st = max(st, stitch((al - 0.9) * 0.2, p.x) * 0.8 * step(0.5, al));
-  #ifdef RIBNECK
-    if (p.y > -0.045 && ax < 0.12 && length(p.xz) < 0.115) { float e = length(vec2(p.x / 0.088, (p.z + 0.004) / 0.068)); float k = smoothstep(1.16, 1.13, e); rib = max(rib, k); if (k > 0.5) gBump += 0.0014 * sin(atan(p.x, p.z) * 110.0); g = max(g, groove((e - 1.15) * 0.07)); }
+  float climb = mix(-0.86, 0.5, uDye) + (fz2 - 0.5) * 0.10; vec3 base = mix(uBody, uBody2, smoothstep(climb + 0.012, climb - 0.012, vR.y));
+  float wetline = smoothstep(climb - 0.10, climb, vR.y) * smoothstep(climb + 0.012, climb, vR.y) * step(0.0005, uDye) * step(uDye, 0.999);
+  base *= 1.0 - wetline * 0.45; col = base; gMetal = 0.0; gPrint = 0.0; gRough = 0.94;
+  #ifdef CANVAS
+    gRough = 0.86; float tw = wave(p.x + p.y * 0.8, 5200.0); gBump = (fz - 0.5) * 0.00022 + (fine - 0.5) * 0.00016 + tw * 0.00003 + (puck - 0.5) * 0.0005; col *= 0.97 + 0.05 * tw;
+  #else
+    float wale = wave(p.x, 4800.0); gBump = (fz - 0.5) * 0.00030 + (fine - 0.5) * 0.00020 + wale * 0.00003 + (puck - 0.5) * 0.0004; col *= 0.985 + 0.03 * wale;
   #endif
-  col = mix(col, uTrim.x < -0.5 ? col * 0.93 : uTrim, rib);
+  vec2 S = uPatA.xy, d = uPatA.zw, A = uPatB.xy; float hemY = uPatB.w, sleeveL = uPatC.x, RIB = 0.066, g = 0.0, st = 0.0, rib = 0.0, pu = 0.0;
+  if (body) {
+    vec2 m = vec2(ax, p.y), k = normalize(A - S); float hole = dot(m - S, vec2(-k.y, k.x)); hole += 0.020 * sin(clamp(dot(m - S, k) / length(A - S), 0.0, 1.0) * 3.14159); float on = step(A.y - 0.004, p.y);
+    float arm = smoothstep(-0.0006, 0.0006, hole) * step(0.24, ax) * step(A.y - 0.15, p.y + (ax - A.x) * 0.75); if (uSleeve.x > -0.5) { base = mix(base, uSleeve, arm); col = mix(col, uSleeve * (col / max(uBody, vec3(0.01))) * 0.0 + uSleeve * (0.97 + 0.05 * fine), arm); }
+    g = groove(hole) * on; st = stitch(hole + 0.0072, p.y) * on * 0.8; pu += pk(hole, p.y, puck) * on;
+    float al = dot(m - S, d), ac = dot(m - S, vec2(d.y, -d.x));
+    if (uPatC.z > 0.5 && ax > uPatB.z) { float e = al - (sleeveL - RIB); rib = max(rib, smoothstep(-0.0005, 0.0005, e)); g = max(g, groove(e)); pu += pk(e, ac, puck); st = max(st, stitch(e + 0.0065, ac) * 0.6); if (e > 0.0) gBump += 0.00075 * wave(ac, 1050.0); }
+    else if (uPatC.z < 0.5 && ax > uPatB.z) { float e = al - (sleeveL - 0.026); st = max(st, stitch(e, ac)); pu += pk(e, ac, puck) * 0.8; }
+    if (uPatC.y > 0.5) { float e = hemY + RIB - p.y, o = step(ax, uPatB.z + 0.001); rib = max(rib, smoothstep(-0.0005, 0.0005, e) * o); g = max(g, groove(e) * o); st = max(st, stitch(e + 0.0065, p.x) * 0.7 * o); pu += pk(e, p.x, puck) * o; if (e > 0.0 && o > 0.5) gBump += 0.00080 * wave(p.x, 1050.0); }
+    else { float e = p.y - hemY - 0.026; st = max(st, stitch(e, p.x) * step(ax, uPatB.z + 0.001)); pu += pk(e, p.x, puck) * 0.9; }
+  }
   float o = 1.0;
   #ifdef KANGA
-    if (fr && p.y < -0.36 && p.y > -0.61) o = max(ax - mix(0.175, 0.105, smoothstep(-0.53, -0.385, p.y)), p.y + 0.385);
+    if (fr && p.y < -0.38 && ax < 0.2) { float sl = dot(vec2(ax - 0.105, p.y + 0.400), normalize(vec2(0.145, 0.070))); o = max(max(p.y + 0.400, sl), max(ax - 0.175, hemY + RIB - p.y)); }
   #endif
   #ifdef PATCH
-    if (fr) o = min(max(abs(ax - 0.138) - 0.078, abs(p.y + 0.515) - 0.092), p.x > 0.0 ? max(abs(p.x - 0.125) - 0.058, abs(p.y + 0.215) - 0.066) : 1.0);
+    if (fr) o = min(max(abs(ax - 0.145) - 0.080, abs(p.y + 0.525) - 0.095), p.x > 0.0 ? max(abs(p.x - 0.135) - 0.058, abs(p.y + 0.225) - 0.066) : 1.0);
   #endif
   #ifdef FLAP
-    if (fr) o = min(max(abs(ax - 0.12) - 0.062, abs(p.y + 0.27) - 0.026), max(abs(ax - 0.135) - 0.074, abs(p.y + 0.50) - 0.026));
+    if (fr) o = min(max(abs(ax - 0.130) - 0.060, abs(p.y + 0.255) - 0.027), max(abs(ax - 0.140) - 0.072, abs(p.y + 0.470) - 0.029));
   #endif
-  if (o < 0.1) { g = max(g, groove(o) * 0.85); st = max(st, stitch(o + 0.009, p.x + p.y) * step(o, 0.0) * 0.9); col *= 1.0 - 0.32 * smoothstep(0.016, 0.0, o) * step(0.0, o); }
+  if (o < 0.1) { st = max(st, stitch(o + 0.0075, p.x + p.y) * step(o, 0.0)); pu += pk(o, p.x + p.y, puck) * 0.7; gOpen *= 1.0 - 0.45 * exp(-max(o, 0.0) * 260.0) * step(0.0002, o); }
   #ifdef PLACKET
-    if (fr && p.y < 0.03) { float e = abs(p.x - 0.004) - 0.023; g = max(g, groove(p.x - 0.027)); st = max(st, stitch(e + 0.007, p.y) * step(e, 0.0)); }
+    if (fr && body) { float e = abs(p.x - 0.004) - 0.024; st = max(st, stitch(e + 0.0072, p.y) * step(e, 0.0)); pu += pk(e, p.y, puck) * 0.6; }
   #endif
   #ifdef ZIPPED
-    if (fr && p.y < 0.07 && ax < 0.03 && p.z > 0.03) { float m = smoothstep(0.0056, 0.0048, ax); float te = step(0.5, fract(p.y * 190.0 + step(0.0, p.x) * 0.5)) * step(ax, 0.0040); col = mix(col, mix(vec3(0.03), vec3(0.72, 0.70, 0.66), te), m); gMetal = m * te * 0.9; gRough = mix(gRough, 0.35, m * te); st = max(st, stitch(ax - 0.0135, p.y) * 0.8); g = max(g, groove(ax - 0.0065)); gBump += m * te * 0.0012; }
+    if (fr && body && ax < 0.03) { float m = smoothstep(0.0048, 0.0040, ax); float f = fwidth(p.y) * 300.0, te = mix(step(0.5, fract(p.y * 300.0 + step(0.0, p.x) * 0.5)), 0.5, clamp(f, 0.0, 1.0)); col = mix(col, mix(vec3(0.05), vec3(0.74, 0.71, 0.66), te), m); gMetal = m * te * 0.85; gRough = mix(gRough, 0.34, m * te); st = max(st, stitch(ax - 0.0145, p.y)); g = max(g, groove(ax - 0.0074) * 0.8); pu += pk(ax - 0.012, p.y, puck) * 0.8; }
   #endif
-  if (p.y > -0.12 && ax < 0.2 && ax > 0.09) g = max(g, groove(p.z + 0.004) * 0.6);
-  #ifdef HOODED
-    if (p.y > 0.0) { g = max(g, groove(p.x) * step(p.z, 0.07) * 0.7); st = max(st, stitch(p.x, p.y) * step(p.z, 0.06) * 0.5); }
-    g = max(g, groove(p.y + 0.030 - p.z * 0.1) * step(ax, 0.12) * 0.8);
+  if (hood) { float e = p.x + 0.006; st = max(st, stitch(e - 0.026, p.y)); pu += pk(e - 0.022, p.y, puck); g = max(g, groove(p.y - 0.004) * 0.8); st = max(st, stitch(p.y - 0.011, p.x) * 0.5); pu += pk(p.y, p.x, puck); }
+  #ifdef RIBNECK
+    if (neck) { rib = 1.0; gBump += 0.00080 * wave(p.x, 1150.0); g = max(g, 1.0 - smoothstep(0.0, 0.0026, p.y)); col *= 0.96; }
   #endif
-  col *= 0.90 + 0.16 * mel; col *= 0.93 + 0.14 * fz;
+  #ifdef SHIRT
+    if (neck) { st = max(st, stitch(0.094 - p.y, p.x)); g = max(g, groove(p.y - 0.036) * 0.4); pu += pk(p.y - 0.1, p.x, puck); }
+  #endif
+  col = mix(col, (uTrim.x < -0.5 ? base : uTrim) * (0.93 + 0.05 * fine), rib);
+  // worn where it rubs, deeper in the folds, and never one flat colour
+  float wear = vM.w; col *= 0.90 + 0.14 * mel + 0.05 * (fz2 - 0.5); col *= 0.94 + 0.12 * fz; col = mix(col, col * 1.10 + 0.012, smoothstep(0.55, 0.85, wear) * 0.7); col *= 1.0 - 0.10 * smoothstep(0.45, 0.2, wear);
   // screen print
   float inkA = 0.0; vec3 inkC = uInk;
-  if (fr && uHasP.x > 0.5) { vec2 t = (p.xy - uRectF.xy) / uRectF.zw + 0.5; if (t.x > 0.0 && t.x < 1.0 && t.y > 0.0 && t.y < 1.0) inkA = texture2D(uFront, t).a; }
-  if (!fr && uHasP.y > 0.5) { vec2 t = (q - uRectB.xy) / uRectB.zw + 0.5; if (t.x > 0.0 && t.x < 1.0 && t.y > 0.0 && t.y < 1.0) { inkA = texture2D(uBack, t).a * smoothstep(t.x - 0.012, t.x + 0.012, uRev * 1.06 - 0.02 + (fz - 0.5) * 0.02); inkC = uInkB; } }
-  inkA *= uInkOn * (0.93 + 0.07 * smoothstep(0.3, 0.45, fz));
-  if (vKind < 0.5) { col = mix(col, inkC * (0.96 + 0.08 * fz), inkA); gPrint = inkA; gRough = mix(gRough, 0.62, inkA); gBump = mix(gBump, gBump * 0.45 + 0.0005, inkA); }
-  col *= 1.0 - g * 0.5; gBump -= g * 0.0016; col = mix(col, col * 1.35 + 0.035, st * 0.75); gBump += st * 0.0007;
-  if (vKind > 0.5) {
+  if (body && fr && uHasP.x > 0.5) { vec2 t = (p - uRectF.xy) / uRectF.zw + 0.5; if (t.x > 0.0 && t.x < 1.0 && t.y > 0.0 && t.y < 1.0) inkA = texture2D(uFront, t).a; }
+  if (body && !fr && uHasP.y > 0.5) { vec2 t = (q - uRectB.xy) / uRectB.zw + 0.5; if (t.x > 0.0 && t.x < 1.0 && t.y > 0.0 && t.y < 1.0) { inkA = texture2D(uBack, t).a * smoothstep(t.x - 0.012, t.x + 0.012, uRev * 1.06 - 0.02 + (fz - 0.5) * 0.02); inkC = uInkB; } }
+  inkA *= uInkOn * (0.90 + 0.10 * smoothstep(0.28, 0.42, fz)) * (facing ? 1.0 : 0.0);
+  if (vKind < 0.5) { col = mix(col, inkC * (0.94 + 0.08 * fz), inkA); gPrint = inkA; gRough = mix(gRough, 0.66, inkA); gBump = mix(gBump, gBump * 0.7 + 0.00025, inkA); }
+  gBump += pu * 0.0011; col *= 1.0 - g * 0.38; gBump -= g * 0.0007; col = mix(col, col * 1.28 + 0.03, st * 0.55); gBump += st * 0.00025;
+  if (vKind < 0.5 && !facing && !neck) { col = uLining * (0.84 + 0.22 * fz); gPrint = 0.0; gMetal = 0.0; gRough = 0.97; gBump = (fz - 0.5) * 0.0011; }
+  if (vKind > 1.5) {
     gPrint = 0.0;
-    if (vKind < 1.5) { col = uLining * (0.86 + 0.2 * fz); gBump = (fz - 0.5) * 0.0016; }
-    else if (vKind < 2.5) { col = uCord * (0.8 + 0.3 * step(0.5, fract(p.y * 160.0 + p.x * 160.0))); gBump = 0.0; }
-    else if (vKind < 3.5) { col = vec3(0.78, 0.74, 0.68); gMetal = 1.0; gRough = 0.32; gBump = 0.0; }
-    else { col = vec3(0.20, 0.12, 0.07) * (0.7 + 0.7 * fz2); gRough = 0.4; gBump = 0.0; }
+    if (vKind < 2.5) { float b = fract(vT.y * 260.0 + vT.x), c2 = fract(vT.y * 260.0 - vT.x); col = uCord * (0.72 + 0.28 * smoothstep(0.1, 0.5, min(abs(b - 0.5), abs(c2 - 0.5)) * 2.0)); gBump = 0.0; }
+    else if (vKind < 3.5) { col = vec3(0.70, 0.66, 0.60); gMetal = 1.0; gRough = 0.30; gBump = 0.0; }
+    else { col = vec3(0.16, 0.095, 0.055) * (0.6 + 0.9 * fz2); gRough = 0.38; gBump = 0.0; }
   }
+  col *= mix(1.0, 0.80, smoothstep(0.35, 0.85, dot(col, vec3(0.3, 0.6, 0.1)))); // white cloth is never paper white
   col *= 1.0 - uWet * 0.52; gRough = mix(gRough, 0.42, uWet * (1.0 - gMetal));
 }
 vec3 bumpN(vec3 N, vec3 vp, float h, float face){ vec2 dh = vec2(dFdx(h), dFdy(h)); vec3 sx = dFdx(vp), sy = dFdy(vp); vec3 r1 = cross(sy, N), r2 = cross(N, sx); float det = dot(sx, r1) * face; vec3 gr = sign(det) * (dh.x * r1 + dh.y * r2); return normalize(abs(det) * N - gr); }
@@ -143,7 +144,7 @@ const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate 
 
 export class Garment {
   // spec: { cut: {sew options}, body, sleeve, trim, lining, cord, gsm }
-  constructor(spec, { res = 0.0105, shadows = true } = {}) {
+  constructor(spec, { shadows = true } = {}) {
     this.spec = spec; this.group = new THREE.Group(); this.ready = false;
     this.roll = this.vr = this.pitch = this.vp = this.yaw = this.vy = this.yawTo = this.nod = this.vn = 0;
     this.pivot = new THREE.Vector3(); this.lastP = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.size = 1; this.gsm = spec.gsm || 450;
@@ -158,39 +159,40 @@ export class Garment {
       uLining: { value: rgb(spec.lining || spec.body) }, uCord: { value: rgb(spec.cord || '#f1ece0') }, uInk: { value: rgb('#fff') }, uInkB: { value: rgb('#fff') },
       uWet: { value: 0 }, uFuzzy: { value: c.shell ? 0.05 : 0.42 }, uGlow: { value: 0 }, uRev: { value: 1 }, uInkOn: { value: 1 },
       uFront: { value: blank }, uBack: { value: blank }, uHasP: { value: new THREE.Vector2() }, uRectF: { value: new THREE.Vector4(0, -0.2, 0.28, 0.14) }, uRectB: { value: new THREE.Vector4(0, -0.31, 0.38, 0.40) },
-      uCutA: { value: new THREE.Vector4(ARM.sx, ARM.sy, c.short ? ARM.sx : ARM.ex, c.short ? ARM.sy : ARM.ey) }, uCutB: { value: new THREE.Vector4(c.short ? SHORT.wx : ARM.wx, c.short ? SHORT.wy : ARM.wy, c.cuff ? 1 : 0, c.hem ? 1 : 0) },
+      uPatA: { value: new THREE.Vector4() }, uPatB: { value: new THREE.Vector4() }, uPatC: { value: new THREE.Vector4() },
     };
     this.mat = this.#material(); this.depth = this.#depth();
     this.hanger = hanger(this.hook); this.group.add(this.hanger);
     this.hanger.traverse((o) => { if (o.isMesh) { o.castShadow = shadows; o.receiveShadow = shadows; } });
     this.rest();
-    this.done = pattern(c, res).then((g) => {
+    this.done = pattern(c).then((g) => {
+      const i = g.userData; this.u.uPatA.value.set(...i.S, ...i.d); this.u.uPatB.value.set(...i.A, i.half, i.hem); this.u.uPatC.value.set(i.sleeve, i.ribHem, i.ribCuff, i.neckF);
       const m = this.mesh = new THREE.Mesh(g, this.mat); m.frustumCulled = false; m.castShadow = m.receiveShadow = shadows; m.customDepthMaterial = this.depth;
       this.group.add(m); this.ready = true; return this;
     });
   }
   #material() {
-    const c = this.spec.cut, D = {}; if (c.hood) D.HOODED = 1; if (c.zip) D.ZIPPED = 1; if (c.pocket === 'kangaroo') D.KANGA = 1; if (c.pocket === 'patch') D.PATCH = 1; if (c.pocket === 'flap') D.FLAP = 1; if (c.placket) D.PLACKET = 1; if (c.collar === 'crew' || c.collar === 'rib') D.RIBNECK = 1;
-    const m = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 }); m.defines = { ...m.defines, ...D };
+    const c = this.spec.cut, D = {}; if (c.hood) D.HOODED = 1; if (c.zip) D.ZIPPED = 1; if (c.pocket === 'kangaroo') D.KANGA = 1; if (c.pocket === 'patch') D.PATCH = 1; if (c.pocket === 'flap') D.FLAP = 1; if (c.placket) D.PLACKET = 1; if (c.collar === 'crew' || c.collar === 'rib') D.RIBNECK = 1; if (c.collar === 'shirt') D.SHIRT = 1; if (c.collar === 'shirt' || c.shell) D.CANVAS = 1;
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }); m.defines = { ...m.defines, ...D };
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT)
-        .replace('#include <beginnormal_vertex>', 'vec3 bP; vec3 objectNormal; bend(position, normal, bP, objectNormal); vR = position; vRN = normal; vAo = aAo; vKind = aKind;')
+        .replace('#include <beginnormal_vertex>', 'vec3 bP; vec3 objectNormal; bend(position, normal, bP, objectNormal); tell(position);')
         .replace('#include <begin_vertex>', 'vec3 transformed = bP;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG)
-        .replace('#include <map_fragment>', 'vec3 cc; cloth(cc); diffuseColor.rgb = cc;')
+        .replace('#include <map_fragment>', 'vec3 cc; cloth(cc, gl_FrontFacing); diffuseColor.rgb = cc;')
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetal;')
         .replace('#include <normal_fragment_maps>', 'normal = bumpN(normal, -vViewPosition, gBump, faceDirection);')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += uInkB * gPrint * uGlow;')
-        .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vAo * vAo; reflectedLight.directDiffuse *= mix(0.55, 1.0, vAo); reflectedLight.indirectSpecular *= vAo;')
-        .replace('#include <opaque_fragment>', 'float rim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += rim * uFuzzy * (1.0 - gMetal) * (1.0 - uWet) * (reflectedLight.indirectDiffuse + reflectedLight.directDiffuse) * vAo * 2.0;\n#include <opaque_fragment>');
+        .replace('#include <aomap_fragment>', 'float ao = clamp(gOpen * 1.12, 0.0, 1.0); reflectedLight.indirectDiffuse *= ao * mix(ao, 1.0, 0.25); reflectedLight.directDiffuse *= mix(0.62, 1.0, smoothstep(0.05, 0.55, ao)); reflectedLight.indirectSpecular *= ao;')
+        .replace('#include <opaque_fragment>', 'float rim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += rim * uFuzzy * (1.0 - gMetal) * (1.0 - uWet) * (reflectedLight.indirectDiffuse + reflectedLight.directDiffuse) * gOpen * 2.0;\n#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => 'cloth' + JSON.stringify(D);
     return m;
   }
   #depth() {
     const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
-    m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uSheet: this.u.uSheet, uFit: this.u.uFit, uNod: this.u.uNod }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec3 transformed; vec3 bN; bend(position, vec3(0.0, 0.0, 1.0), transformed, bN); vAo = aAo; vKind = aKind; vR = position; vRN = bN;'); };
+    m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uSheet: this.u.uSheet, uFit: this.u.uFit, uNod: this.u.uNod }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec3 transformed; vec3 bN; bend(position, vec3(0.0, 0.0, 1.0), transformed, bN); tell(position);'); };
     m.customProgramCacheKey = () => 'clothdepth';
     return m;
   }
@@ -295,7 +297,7 @@ let hWood, hWire, hGeo;
 function hanger(len) {
   const g = new THREE.Group(), V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
   hWood ||= new THREE.MeshStandardMaterial({ color: '#b98a55', roughness: 0.55 }); hWire ||= new THREE.MeshStandardMaterial({ color: '#c9c6bd', roughness: 0.28, metalness: 1 });
-  if (!hGeo) { hGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-0.2, -0.12, -0.04, 0, 0.04, 0.12, 0.2].map((x) => V(x, -0.022 - Math.abs(x) ** 1.35 * 0.42, 0.012 * Math.cos(x * 7)))), 40, 0.011, 10, false); hGeo.scale(1, 1, 0.8); }
+  if (!hGeo) { hGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-0.206, -0.14, -0.04, 0, 0.04, 0.14, 0.206].map((x) => V(x, -0.026 - Math.abs(x) ** 1.35 * 0.40, 0.012 * Math.cos(x * 7)))), 40, 0.011, 10, false); hGeo.scale(1, 1, 0.8); }
   g.add(new THREE.Mesh(hGeo, hWood));
   const pts = [V(0, -len - 0.012), V(0, -len * 0.5), V(0, -0.055)]; for (let i = 0; i <= 12; i++) { const a = -0.9 + i / 12 * 4.2; pts.push(V(Math.cos(a) * 0.0235, Math.sin(a) * 0.0235)); }
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.0026, 7, false), hWire));

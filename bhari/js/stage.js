@@ -13,13 +13,13 @@ const DAY = [
 ];
 export const inkOf = (g, dye) => (g.glow ? '#c8f59a' : ['bone', 'mustard', 'khaki', 'sky'].includes(dye) ? '#15181a' : '#f4eedd');
 const specOf = (g, dye) => ({ cut: g.cut, body: DYES[dye].hex, sleeve: g.sleeve, trim: g.trim, cord: g.cord, lining: g.sleeve || (g.cut.shell ? '#cfc7b2' : DYES[dye].hex), gsm: g.gsm });
-export function dress(it, g, dye) { it.print({ front: g.cut.zip || g.cut.placket ? null : chest(g.art), back: art(g.art), ink: inkOf(g, dye), rectF: g.id === 'tee-260' ? [0, -0.24, 0.3, 0.15] : [0, -0.225, 0.18, 0.09] }); }
+export function dress(it, g, dye) { it.print({ front: g.cut.zip || g.cut.placket ? null : chest(g.art), back: art(g.art), ink: inkOf(g, dye), rectF: g.id === 'tee-260' ? [0, -0.24, 0.3, 0.15] : g.cut.hood ? [0.112, -0.205, 0.13, 0.065] : [0, -0.235, 0.18, 0.09] }); }
 
-export function createStage(canvas, { wall = '#94cbb0', res = 0.0098, phone = false, reduced = false, zoom = 1, shift = 0, drag = true, y = 0 } = {}) {
+export function createStage(canvas, { wall = '#94cbb0', phone = false, reduced = false, zoom = 1, shift = 0, drag = true, y = 0 } = {}) {
   const box = canvas.parentElement, renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 30);
-  const hemi = new THREE.HemisphereLight('#fff', '#888', 1), sun = new THREE.SpotLight('#fff', 3, 0, 0.36, 0.3, 0); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.014; sun.shadow.radius = 2.4; sun.shadow.camera.near = 1; sun.shadow.camera.far = 12; scene.add(hemi, sun, sun.target);
+  const hemi = new THREE.HemisphereLight('#fff', '#888', 1), sun = new THREE.SpotLight('#fff', 3, 0, 0.36, 0.3, 0); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.005; sun.shadow.radius = 2.4; sun.shadow.camera.near = 1; sun.shadow.camera.far = 12; scene.add(hemi, sun, sun.target);
   const wm = wallMat({ color: wall, under: '#ded5c2' }), wallM = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), wm); wallM.position.set(0, -0.6, -0.72); wallM.receiveShadow = true; scene.add(wallM);
   // the line, sagging where the garment hangs
   const rc = document.createElement('canvas'); rc.width = rc.height = 32; { const x = rc.getContext('2d'); x.fillStyle = '#e8e1cd'; x.fillRect(0, 0, 32, 32); x.strokeStyle = '#8f8871'; x.lineWidth = 5; for (let i = -1; i < 3; i++) { x.beginPath(); x.moveTo(i * 16, 32); x.lineTo(i * 16 + 32, 0); x.stroke(); } } const rt = new THREE.CanvasTexture(rc); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.repeat.set(160, 1); rt.colorSpace = THREE.SRGBColorSpace;
@@ -46,7 +46,7 @@ export function createStage(canvas, { wall = '#94cbb0', res = 0.0098, phone = fa
     // hang something up; keeps what was sewn before
     hang(next, dye = next.dyes[0], { printed = true } = {}) {
       const key = JSON.stringify(next.cut); let it = cache.get(key); if (g && g !== it) g.group.visible = false;
-      if (!it) { it = new Garment(specOf(next, dye), { res }); cache.set(key, it); scene.add(it.group); it.place(0, 0, 0); it.rest(); }
+      if (!it) { it = new Garment(specOf(next, dye)); cache.set(key, it); scene.add(it.group); it.place(0, 0, 0); it.rest(); }
       const old = g; g = it; good = next; g.group.visible = true; g.gsm = next.gsm; const s = specOf(next, dye); g.paint({ body: s.body, sleeve: s.sleeve || null, trim: s.trim || null, lining: s.lining, cord: s.cord || '#f1ece0' }); g.u.uGlow.value = 0; if (printed) dress(g, next, dye); frame();
       if (old && old !== g) { g.yaw = old.yaw; g.yawTo = old.yawTo; } g.rest(); g.vr = reduced ? 0 : 1.6; return g.done.then(() => { if (reduced || !st.running) api.still(reduced ? 30 : 2); return g; });
     },

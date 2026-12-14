@@ -18,9 +18,9 @@ void wall(inout vec3 col){
   col = uC * (0.90 + 0.20 * big) * (0.975 + 0.05 * c.r); wB = (b.g - 0.5) * 0.010 + (c.g - 0.5) * 0.0020 + (c.r - 0.5) * 0.0010; wR = 0.95;
   float st = texture2D(uFz, vec2(p.x * 0.9, p.y * 0.045)).g; col *= 1.0 - 0.20 * smoothstep(0.50, 0.78, st) * smoothstep(0.6, 3.6, p.y);
   float crack = abs(texture2D(uFz, p * 0.33 + 0.61).g - 0.5); col *= 1.0 - 0.30 * smoothstep(0.010, 0.0, crack) * smoothstep(0.55, 0.7, a.g);
-  float peel = smoothstep(0.69, 0.70, a.g * 0.62 + b.g * 0.38 + (c.g - 0.5) * 0.05); vec3 un = uUnder * (0.85 + 0.3 * b.r);
+  float pe = a.g * 0.62 + b.g * 0.38 + (c.g - 0.5) * 0.05, pw = fwidth(pe) * 0.8 + 0.001, peel = smoothstep(0.695 - pw, 0.695 + pw, pe); vec3 un = uUnder * (0.85 + 0.3 * b.r);
   if (uBrick > 0.01) { vec2 q = p * vec2(4.1, 12.2); q.x += mod(floor(q.y), 2.0) * 0.5; vec2 f = fract(q), id = floor(q); vec2 e = smoothstep(vec2(0.0), vec2(0.035, 0.10), f) * smoothstep(vec2(0.0), vec2(0.035, 0.10), 1.0 - f); float m = e.x * e.y; float h = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453); vec3 br = uUnder * (0.62 + 0.6 * h) * (0.8 + 0.4 * c.g); br = mix(vec3(0.36, 0.35, 0.33), br, m); float keep = smoothstep(uBrick - 0.02, uBrick + 0.02, big + (c.g - 0.5) * 0.08); col = mix(br, col, keep); wB = mix(m * 0.012 + (c.g - 0.5) * 0.004, wB + 0.014, keep); }
-  else { col = mix(col, un, peel); wB -= peel * 0.006; }
+  else { col = mix(col, un, peel); wB -= smoothstep(0.672, 0.712, pe) * 0.0035; col *= 1.0 - 0.22 * smoothstep(0.02, 0.0, pe - 0.695) * peel; }
   vec2 t = (p - uRect.xy) / uRect.zw + 0.5; if (uWordA > 0.0 && t.x > 0.0 && t.x < 1.0 && t.y > 0.0 && t.y < 1.0) { float k = texture2D(uWord, t).a * uWordA * (1.0 - peel * step(uBrick, 0.01)) * smoothstep(0.17, 0.29, b.g * 0.55 + c.r * 0.45); col = mix(col, uWordC * (0.9 + 0.2 * big), k * 0.95); wR = mix(wR, 0.7, k); }
   col *= 1.0 - 0.28 * smoothstep(0.7, -0.5, p.y + (b.g - 0.5) * 0.7);
   col *= 1.0 - uWetW * 0.42; wR = mix(wR, 0.34 + 0.3 * b.g, uWetW);
@@ -49,7 +49,7 @@ export function createRoof(canvas, { phone = false, reduced = false, on = {} } =
   const box = (w, h, d, m, x, y, z, cast) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z, cast);
 
   /* light: one lamp does everything, the sun first and the bulb last */
-  const hemi = new THREE.HemisphereLight('#fff', '#888', 1); const lamp = new THREE.SpotLight('#fff', 3, 0, 0.32, 0.25, 0); lamp.castShadow = true; lamp.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); lamp.shadow.bias = -0.0004; lamp.shadow.normalBias = 0.014; lamp.shadow.radius = 2.2;
+  const hemi = new THREE.HemisphereLight('#fff', '#888', 1); const lamp = new THREE.SpotLight('#fff', 3, 0, 0.32, 0.25, 0); lamp.castShadow = true; lamp.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); lamp.shadow.bias = -0.0004; lamp.shadow.normalBias = 0.005; lamp.shadow.radius = 2.2;
   scene.add(hemi, lamp, lamp.target);
 
   /* walls */
@@ -86,13 +86,13 @@ export function createRoof(canvas, { phone = false, reduced = false, on = {} } =
   const ORDER = ['storm-shell', 'goli-bomber', 'tee-260', 'bhari-500', 'roof-jacket', 'load-shedding', 'jam-crew', 'rickshaw-zip'];
   const items = []; [3, 2, 4, 1, 5, 0, 6, 7].forEach((i) => { const id = ORDER[i];
     const d = GOODS.find((g) => g.id === id), main = id === 'bhari-500', dye = DYES[d.dyes[id === 'jam-crew' ? 2 : 0]].hex; // the sweat hangs in mustard, next to black
-    const g = new Garment({ cut: d.cut, body: dye, sleeve: d.sleeve, trim: d.trim, cord: d.cord, lining: d.sleeve || (d.cut.shell ? '#cfc7b2' : dye), gsm: d.gsm }, { res: main ? (phone ? 0.0118 : 0.0098) : (phone ? 0.0155 : 0.0120) });
+    const g = new Garment({ cut: d.cut, body: dye, sleeve: d.sleeve, trim: d.trim, cord: d.cord, lining: d.sleeve || (d.cut.shell ? '#cfc7b2' : dye), gsm: d.gsm });
     scene.add(g.group); const gap = phone ? 0.86 : 0.93; const home = (i - 3) * gap;
     items[i] = { id, d, g, main, home, x: home, v: 0, i, vis: true, drop: 0 };
   });
   const main = items[3], shell = items[0]; const late = ORDER.filter((x) => x !== 'bhari-500' && x !== 'storm-shell');
   items.forEach((it) => { it.eve = it.main ? 30 : it === shell ? 30 + SLOT : 30 + SLOT * (2 + late.indexOf(it.id)); });
-  function dress() { for (const it of items) { const ink = it.d.glow ? '#c8f59a' : it.d.dyes[0] === 'bone' || ['mustard', 'khaki', 'sky'].includes(it.d.dyes[0]) ? '#15181a' : '#f4eedd'; if (it === main) it.g.print({ front: chest('bhari'), back: words(state.text, state.face), ink: '#f4eedd', rectF: [0.0, -0.225, 0.20, 0.10] }); else it.g.print({ front: it.d.cut.zip || it.d.cut.placket ? null : chest(it.d.art), back: art(it.d.art), ink, rectF: it.id === 'tee-260' ? [0, -0.24, 0.3, 0.15] : [0.0, -0.225, 0.18, 0.09] }); if (it.d.glow) it.g.u.uGlow.value = 0.25; } }
+  function dress() { for (const it of items) { const ink = it.d.glow ? '#c8f59a' : it.d.dyes[0] === 'bone' || ['mustard', 'khaki', 'sky'].includes(it.d.dyes[0]) ? '#15181a' : '#f4eedd'; if (it === main) it.g.print({ front: chest('bhari'), back: words(state.text, state.face), ink: '#f4eedd', rectF: [0.112, -0.205, 0.13, 0.065] }); else it.g.print({ front: it.d.cut.zip || it.d.cut.placket ? null : chest(it.d.art), back: art(it.d.art), ink, rectF: it.id === 'tee-260' ? [0, -0.24, 0.3, 0.15] : it.d.cut.hood ? [0.112, -0.205, 0.13, 0.065] : [0, -0.235, 0.18, 0.09] }); if (it.d.glow) it.g.u.uGlow.value = 0.25; } }
 
   /* the scale */
   const BM = phone ? 0.50 : 0.78, scale = new THREE.Group(), beam = new THREE.Group(); scale.position.set(STOP[2], 2.16, 0); const brass = mat('#b88a3c', 0.34, 0.9);
@@ -265,7 +265,7 @@ export function createRoof(canvas, { phone = false, reduced = false, on = {} } =
 
   // compile and upload the whole wall before anyone sees it, so no stop stutters the first time
   async function warm() {
-    const dg = new THREE.PlaneGeometry(0.01, 0.01), n = dg.attributes.position.count; dg.setAttribute('aAo', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1)); dg.setAttribute('aKind', new THREE.BufferAttribute(new Float32Array(n), 1));
+    const dg = new THREE.PlaneGeometry(0.01, 0.01), n = dg.attributes.position.count; dg.setAttribute('aPat', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); dg.setAttribute('aMeta', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
     const dummies = items.map((it) => { const m = new THREE.Mesh(dg, it.g.mat); m.customDepthMaterial = it.g.depth; m.castShadow = m.receiveShadow = true; m.position.set(0, 1, 0); scene.add(m); return m; });
     update(1 / 60, T); const old = []; scene.traverse((o) => { old.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); const back = () => { old.forEach(([o, v, c]) => { o.visible = v; o.frustumCulled = c; }); dummies.forEach((m) => m.removeFromParent()); };
     const put = () => old.forEach(([o]) => { o.visible = true; o.frustumCulled = false; }); put(); try { await Promise.race([renderer.compileAsync(scene, cam), new Promise((ok) => setTimeout(ok, 2500))]); put(); renderer.render(scene, cam); } finally { back(); dg.dispose(); }

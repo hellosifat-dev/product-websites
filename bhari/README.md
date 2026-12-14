@@ -8,7 +8,7 @@ Heavy cotton hoodies and jackets from a rooftop in Old Dhaka
 
 ## About
 - The home page is one long rooftop wall in three.js. Clothes hang from a washing line; you push them along it, turn one round, weigh it against iron weights, print your own words on its back, put it through a storm and end under a bulb you can switch off.
-- The clothes are sewn in code: a distance field becomes a mesh in a web worker, a small cloth simulation bends it, and the shader adds ribs, seams, stitches, dye and print. No model files.
+- The clothes are cut from flat patterns, sewn and hung on a hanger by a cloth simulation (`node tools/tailor.mjs`), so every fold comes from gravity. The result is stored in `cloth/`. In the browser a second, small simulation makes them swing, and the shader adds knit, ribs, seams, stitches, dye and print.
 - Seven pages: home, shop with filters and a size finder, product, print studio with a shareable link, the building (a story you scroll down floor by floor), bag and checkout, and a 404.
 - Tools: live 3D product with dyes and sizes, print studio with price breaks, size finder, bag saved on the device, delivery by area, rooftop visit booking. Forms are validated and answer on the page; nothing is sent.
 - Designed for phones too, with keyboard controls, reduced motion and a version for browsers without WebGL. Add `?reel` to the address for a hands-free tour.
