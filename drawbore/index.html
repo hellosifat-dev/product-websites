@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" style="--s:#C9D6E8">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drawbore | Furniture that comes apart on purpose</title>
+<meta name="description" content="Five pieces of furniture held together by pegs and wedges, with no glue and no screws. Take them apart on the page, change the wood, and see them in a room your size.">
+<link rel="canonical" href="https://drawbore.sifat.codes/">
+<meta name="theme-color" content="#C9D6E8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%227%22%20fill%3D%22%23C9D6E8%22%2F%3E%3Cpath%20d%3D%22M5%206h13v8H5zM5%2026h13v8H5zM5%2016h30v8H5zM22%206h13v8H22zM22%2026h13v8H22z%22%20fill%3D%22%23171C3A%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%225%22%20fill%3D%22%232B45D4%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Drawbore"><meta property="og:title" content="Drawbore | Furniture that comes apart on purpose"><meta property="og:description" content="Five pieces of furniture held together by pegs and wedges, with no glue and no screws. Take them apart on the page, change the wood, and see them in a room your size."><meta property="og:url" content="https://drawbore.sifat.codes/"><meta property="og:image" content="https://drawbore.sifat.codes/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Drawbore | Furniture that comes apart on purpose"><meta name="twitter:description" content="Five pieces of furniture held together by pegs and wedges, with no glue and no screws. Take them apart on the page, change the wood, and see them in a room your size."><meta name="twitter:image" content="https://drawbore.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@450;600;700&family=Hepta+Slab:wght@400..700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="modulepreload" href="vendor/three.min.js"><link rel="modulepreload" href="js/world.js"><link rel="modulepreload" href="js/pieces.js">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FurnitureStore","name":"Drawbore","url":"https://drawbore.sifat.codes/","image":"https://drawbore.sifat.codes/og.jpg","telephone":"+44 1434 961207","address":{"@type":"PostalAddress","streetAddress":"Unit 4, Mill Race Yard","addressLocality":"Hexham","addressCountry":"GB"},"openingHours":"Th-Sa 10:00-16:00","priceRange":"££"}</script>
+<script>(function(d){d.classList.add('js');try{var s=sessionStorage;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(s.getItem('db:cut')){s.removeItem('db:cut');d.classList.add('cut-open')}else if(!s.getItem('db:seen'))d.classList.add('first')}catch(e){}})(document.documentElement)</script>
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar" id="bar">
+  <a class="brand" href="index.html" aria-current="page"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 4h16v9H2zM2 27h16v9H2zM2 15.500h36v9H2z" fill="currentColor"/><path d="M22 4h16v9H22zM22 27h16v9H22z" fill="currentColor"/><circle cx="20" cy="20" r="5.200" fill="var(--peg,#2B45D4)" stroke="var(--paper,#fff)" stroke-width="2"/></svg>Drawbore</a>
+  <nav class="nav" aria-label="Main"><a href="pieces.html">The five pieces</a><a href="room.html">Your room</a><a href="joints.html">Joints</a><a href="workshop.html">Workshop</a><a href="order.html">Order<span class="n-order"></span></a></nav>
+  <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="chest"><i></i><i></i></button>
+</header>
+<div class="chest" id="chest" inert><nav aria-label="Phone menu"><a class="drawer" href="index.html" style="--i:0" aria-current="page"><span>Home</span><i></i></a><a class="drawer" href="pieces.html" style="--i:1"><span>The five pieces</span><i></i></a><a class="drawer" href="room.html" style="--i:2"><span>Your room</span><i></i></a><a class="drawer" href="joints.html" style="--i:3"><span>Joints</span><i></i></a><a class="drawer" href="workshop.html" style="--i:4"><span>Workshop</span><i></i></a><a class="drawer" href="order.html" style="--i:5"><span>Order<span class="n-order"></span></span><i></i></a></nav></div>
+<div class="stage" id="stage"><canvas id="c" aria-hidden="true"></canvas></div>
+<main id="main">
+<section class="s hero" data-s="hero" aria-labelledby="h1"><div class="col">
+  <h1 id="h1">Furniture that comes apart on purpose</h1>
+  <p class="lead">Pegs and wedges, no glue, no screws. Five pieces made in Hexham that can be knocked flat, carried up any stairs and put back up by tea.</p>
+  <div class="row"><a class="btn" href="pieces.html">See the five pieces</a><button class="btn pale js-only" type="button" id="knock">Give it a knock</button></div></div>
+</section>
+<section class="s apart" data-s="apart" aria-labelledby="ap-h"><div class="pin"><div class="col">
+  <h2 id="ap-h">Every chair is a small pile of sticks with a plan</h2>
+  <p id="ap-n">Thirteen parts of wood, one seat and ten pegs. Keep scrolling and it will show you the order.</p></div><div class="tags" id="tags" aria-hidden="true"><svg width="0" height="0"><defs><marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="5" fill="#2B45D4"/></marker></defs></svg></div></div>
+</section>
+<section class="s five" data-s="five" aria-labelledby="fv-h" aria-roledescription="carousel"><div class="five-in">
+  <div class="five-t"><h2 id="fv-h">We make five things</h2><div id="five-card" aria-live="polite"></div></div>
+  <div class="five-n"><button class="peg-b" type="button" id="prev" aria-label="The one before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><div class="five-l" id="five-l"></div><button class="peg-b" type="button" id="next" aria-label="The next one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div></div>
+</section>
+<section class="s tap" data-s="tap" aria-labelledby="tp-h"><div class="col">
+  <h2 id="tp-h">Three taps and it stands for a century</h2>
+  <p>This is the wedge that holds our table up. We call it a tusk. Give it a go, the mallet is yours.</p>
+  <p class="say" id="tap-say" role="status">It is loose. Anyone could lean on it and regret it.</p>
+  <button class="btn" type="button" id="tap-b">Tap the wedge</button></div>
+</section>
+<section class="s long" data-s="long" aria-labelledby="lg-h"><div class="col">
+  <h2 id="lg-h">How many for dinner?</h2>
+  <div class="seats"><output id="lg-n" for="lg">6</output><input id="lg" type="range" min="4" max="12" step="2" value="6" aria-label="People at the table"></div>
+  <p id="lg-say" role="status"></p><a class="btn" id="lg-a" href="piece.html?id=table">Make this one mine</a></div>
+</section>
+<section class="s day" data-s="day" aria-labelledby="dy-h"><div class="pin"><div class="col">
+  <p class="clock" id="dy-c">06:10</p>
+  <h2 id="dy-h">Furniture looks different at ten to four</h2>
+  <p id="dy-say">Low sun first thing, and nobody on the daybed yet.</p>
+  <a class="btn" href="room.html">Try it in your own room</a></div></div>
+</section>
+<section class="s marks" data-s="marks" aria-labelledby="mk-h"><div class="col">
+  <h2 id="mk-h">Send it back in thirty years</h2>
+  <p>We plane off whatever happened and return it. It costs £90 and you have to tell us the story. Rub the table with the sandpaper.</p>
+  <div class="tales" id="tales"></div><button class="btn pale" type="button" id="sand-b">Sand it for me</button></div>
+</section>
+<section class="s flat" data-s="flat" aria-labelledby="ft-h"><div class="col">
+  <h2 id="ft-h">Moving house? Nine centimetres</h2>
+  <p>That is a whole chair, flat, with its pegs in a bag. It goes behind a door, under a bed or on the back of a bicycle.</p>
+  <div class="row"><a class="btn" href="order.html">Start an order</a><button class="btn pale js-only" type="button" id="flat-b">Put it back up</button></div></div>
+  <div class="spot" aria-hidden="true"></div>
+  <footer class="foot">
+  <div class="foot-g"><div><h2 class="fh">The workshop</h2><p>Unit 4, Mill Race Yard<br>Hexham, Northumberland</p><p><a href="tel:+441434961207">01434 961 207</a><br><a href="mailto:hello@drawbore.example">hello@drawbore.example</a></p></div>
+  <div><h2 class="fh">Come and sit on things</h2><p>Thursday to Saturday, 10am to 4pm. There is a dog. Ring first if you are bringing a van.</p></div>
+  <form data-mini="Done. The next one goes out when there is something to say." novalidate><label class="fh" for="nl">Four letters a year</label><p>One per season, mostly about trees.</p><div class="mini"><input id="nl" type="email" name="email" required autocomplete="email" placeholder="you@example.com" data-name="Your email"><button class="btn" type="submit">Put me down</button></div><p class="err" role="alert"></p></form></div>
+  <div class="foot-e"><span>© 2026 Drawbore</span><span>Website by <a href="https://sifat.codes/">Sifat Ahmed</a></span></div>
+</footer>
+</section>
+<div class="dock" id="dock"><div><div class="woods" role="group" aria-label="Wood"></div><p><span class="wood-name">Ash</span></p></div><div class="dk-c"><div class="cloths" role="group" aria-label="Cloth"></div><p><span class="cloth-name">Moss</span> wool</p></div></div>
+</main>
+
+<div class="cut" id="cut" aria-hidden="true"><i class="cl"></i><i class="cr"></i></div>
+<noscript><style>.js-only{display:none}</style></noscript>
+<script type="module" src="js/home.js"></script>
+</body>
+</html>
