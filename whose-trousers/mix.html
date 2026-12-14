@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mix a look | Whose Trousers</title>
+<meta name="description" content="Flick through hats, coats, tops, trousers and shoes on any of the six neighbours until something works. Share the look as a link or keep it as a picture.">
+<link rel="canonical" href="https://whose-trousers.sifat.codes/mix.html">
+<meta name="theme-color" content="#ab9dff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ab9dff'/%3E%3Cpath d='M17 9h30l5 46H37l-5-29-5 29H12z' fill='%23ffac1f' stroke='%2333101f' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M16 17h32' stroke='%2333101f' stroke-width='4'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Whose Trousers">
+<meta property="og:title" content="Mix a look | Whose Trousers">
+<meta property="og:description" content="Flick through hats, coats, tops, trousers and shoes on any of the six neighbours until something works. Share the look as a link or keep it as a picture.">
+<meta property="og:url" content="https://whose-trousers.sifat.codes/mix.html">
+<meta property="og:image" content="https://whose-trousers.sifat.codes/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400..800;1,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@900&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.%2C!%3F'%E2%80%99%E2%80%9C%E2%80%9D-%E2%80%93()%26%2B%3A%2F%C3%A9%25%20">
+<link rel="stylesheet" href="css/style.css">
+<script>for(const n of ['pageswap','pagereveal'])addEventListener(n,e=>{const v=e.viewTransition;if(v)for(const k of ['ready','finished','updateCallbackDone'])v[k]?.catch(()=>{})})</script>
+<script>(function(d){var P={morag:['#ff8468','#e9583a','#ffd9cc'],kenna:['#ab9dff','#7d69ee','#e2dcff'],suhani:['#82d9c5','#3fb39b','#d5f4ec'],tomek:['#ffcb45','#f39f1d','#fff0c2'],bo:['#9bd767','#5fae36','#e2f6cf'],yusra:['#7cc2f8','#3f92df','#d8edff']};d.classList.add('js');try{var p=P[JSON.parse(localStorage.getItem('wt-who'))]||P.kenna;['--bg','--deep','--pale'].forEach(function(n,i){d.style.setProperty(n,p[i])});}catch(e){}})(document.documentElement)</script>
+</head>
+<body class="mix">
+<a class="skip" href="#main">Skip to the main part</a>
+<header class="head">
+<a class="mark" href="index.html"><span>Whose</span> <span>Trousers</span></a>
+<nav class="nav" aria-label="Main"><a href="shop.html">All the clothes</a><a href="mix.html" aria-current="page">Mix a look</a><a href="house.html">The house</a></nav>
+<a class="bag-btn " href="bag.html" aria-label="Your bag, 0 pieces"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 11h22l-2 18H7zM11 11V8a5 5 0 0 1 10 0v3"/></svg><b data-bag-count>0</b></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14l2 18h-7l-2-11-2 11H3z"/></svg><span class="menu-word">Menu</span></button>
+</header>
+<div class="menu" id="menu" hidden><div class="belt" aria-hidden="true"><i></i></div><nav aria-label="Menu"><div class="leg l"><a href="index.html">Home</a><a href="shop.html">All the clothes</a><a href="mix.html" aria-current="page">Mix a look</a></div><div class="leg r"><a href="house.html">The house</a><a href="bag.html">Your bag</a><p>82 Sandbank Street<br>Glasgow<br>Tue to Sat, 11 to 6</p></div></nav></div>
+<main id="main">
+
+<section class="mixer" id="mixer"><h1>Mix a look</h1><div class="faces" id="x-who" role="group" aria-label="Who is wearing it"></div><div class="slab" id="x-slab"><canvas role="img" aria-label="The look so far"></canvas><div class="grab"></div><div class="slots" id="x-slots"></div></div>
+<div class="bill"><ul id="x-list"></ul><p class="sum">Altogether <b id="x-sum"></b></p><div class="row"><button class="btn big" type="button" id="x-buy">Put it all in my bag</button><button class="btn line" type="button" id="x-rand">Get dressed in the dark</button></div><div class="row"><button class="plain" type="button" id="x-link">Copy a link to this look</button><button class="plain" type="button" id="x-save">Keep it as a picture</button></div><p class="say" id="x-say" role="status"></p></div></section>
+<p class="legal solo"><span>© 2026 Whose Trousers. A fictional brand.</span> <a href="https://sifat.codes/">Website by Sifat Ahmed</a></p>
+</main>
+
+<script type="module" src="js/mix.js"></script>
+</body>
+</html>
