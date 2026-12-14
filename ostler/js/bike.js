@@ -22,6 +22,7 @@ export const curve = (pts, r, seg = 48, rad = 10) => new THREE.TubeGeometry(new 
 const ring = (R, r, a = 8, b = 28) => new THREE.TorusGeometry(R, r, a, b);
 export const disc = (r, w, x = 0, y = 0, z = 0, seg = 28, r2 = r) => new THREE.CylinderGeometry(r2, r, w, seg).rotateX(Math.PI / 2).translate(x, y, z);
 const lathe = (pts, seg = 96) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg).rotateX(Math.PI / 2);
+const flipU = (g) => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, 1 - u.getX(i), 1 - u.getY(i)); return g; };
 const ball = (r, x, y, z, s = 14) => new THREE.SphereGeometry(r, s, Math.ceil(s * 0.7)).translate(x, y, z);
 export function rbox(w, h, d, r = 0.02) {
   const g = new THREE.BoxGeometry(w, h, d, 6, 6, 6), p = g.attributes.position, q = g.attributes.normal, c = V(0, 0), v = V(0, 0);
@@ -73,10 +74,17 @@ export const canvasTex = (w, h, draw) => { const c = document.createElement('can
 export function materials() {
   if (mats) return mats;
   const S = (color, roughness = 0.5, metalness = 0, more) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more });
+  const bump = (w, h, draw, a, b) => { const t = canvasTex(w, h, draw); t.colorSpace = THREE.NoColorSpace; t.repeat.set(a, b); t.anisotropy = 8; return t; }; let sd = 5; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  // tape laid in turns: each one climbs on to the last, with a row of punched holes
+  const turns = bump(128, 128, (x, w, h) => { const im = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = (((i + j) / 128) % 1), q = p < 0.10 ? p / 0.10 : 1 - (p - 0.10) * 0.34, a = ((i - j + 256) % 16) / 16 - 0.5, b = Math.min(Math.abs(p - 0.42), Math.abs(p - 0.62), Math.abs(p - 0.82)) * 11, hole = a * a * 4 + b * b < 0.32 ? 0.5 : 0, v = 255 * Math.max(0, q * 0.9 - hole * 0.4 + Math.random() * 0.05); im.data.set([v, v, v, 255], (j * w + i) * 4); } x.putImageData(im, 0, 0); }, 26, 1);
+  const knurl = bump(64, 128, (x) => { x.fillStyle = '#777'; x.fillRect(0, 0, 64, 128); x.fillStyle = '#fff'; for (const [y, h] of [[52, 5], [61, 6], [71, 5]]) x.fillRect(0, y, 64, h); for (let j = 0; j < 4; j++) for (const s of [0, 1]) { x.save(); x.translate(j * 16, s ? 84 : 44); x.transform(1, 0, s ? 0.7 : -0.7, 1, 0, 0); x.fillRect(2, s ? 0 : -32, 11, 32); x.restore(); } }, 64, 1);
+  const casing = bump(64, 64, (x) => { x.fillStyle = '#888'; x.fillRect(0, 0, 64, 64); for (let i = 0; i < 64; i += 4) { x.fillStyle = `rgba(255,255,255,${0.25 + rn() * 0.2})`; x.fillRect(i, 0, 2, 64); } for (let i = 0; i < 64; i += 6) { x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, i, 64, 2); } }, 120, 1);
+  const hide = bump(256, 256, (x) => { x.fillStyle = '#bbb'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 5200; i++) { const r = 1.2 + rn() * 2.2, a = rn() * 256, b = rn() * 256; x.fillStyle = rn() < 0.6 ? `rgba(60,60,60,${rn() * 0.5})` : `rgba(255,255,255,${rn() * 0.4})`; x.beginPath(); x.ellipse(a, b, r, r * 0.6, rn() * 3, 0, 7); x.fill(); } }, 3, 3);
+  const side = (dark) => { const t = canvasTex(2048, 64, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 2048, 64); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(60,30,10,${rn() * 0.10})`; x.fillRect(rn() * 2048, rn() * 64, 4 + rn() * 60, 1 + rn() * 2); } x.fillStyle = dark ? 'rgba(255,240,205,1)' : 'rgba(40,18,14,.82)'; x.font = '700 30px "Alegreya Sans", sans-serif'; x.textBaseline = 'middle'; x.fillText('OSTLER  LONG MILE', 120, 34); x.font = '500 22px "Alegreya Sans", sans-serif'; x.fillText('INFLATE TO 70 PSI', 980, 34); }); t.repeat.set(2, 1); return t; };
   const wrap = canvasTex(64, 64, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); x.lineWidth = 4; for (const [c, d] of [['rgba(0,0,0,.42)', 0], ['rgba(255,255,255,.6)', 6]]) { x.strokeStyle = c; for (const o of [-64, 0, 64]) { x.beginPath(); x.moveTo(o + d, 0); x.lineTo(o + d + 64, 64); x.stroke(); } } }); wrap.repeat.set(26, 1);
   const weave = canvasTex(64, 64, (x) => { x.fillStyle = '#eee'; x.fillRect(0, 0, 64, 64); for (let i = 0; i < 64; i += 4) for (let j = 0; j < 64; j += 4) { x.fillStyle = (i + j) % 8 ? 'rgba(0,0,0,.14)' : 'rgba(255,255,255,.25)'; x.fillRect(i, j, 3, 3); } }); weave.repeat.set(5, 5);
   const grain = canvasTex(128, 32, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 32); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(80,40,10,${0.05 + (i * 37 % 10) / 70})`; x.fillRect(0, i * 53 % 32, 128, 1 + i % 2); } });
-  mats = { chrome: S('#f4f2f0', 0.1, 1), alloy: S('#cfcdd0', 0.26, 1), dark: S('#2a2430', 0.42, 0.5), rubber: S('#231d26', 0.86), tan: S('#cf9455', 0.75), brass: S('#dca748', 0.22, 1), chain: S('#b9b2a8', 0.34, 1), wood: S('#cf9f62', 0.7, 0, { map: grain }), lens: S('#fff4d8', 0.2, 0, { emissive: '#ffd98c', emissiveIntensity: 0.6 }), red: S('#b3152b', 0.3, 0, { emissive: '#e0203a', emissiveIntensity: 0.6 }), wrap, weave };
+  mats = { chrome: S('#f4f2f0', 0.1, 1), alloy: S('#cfcdd0', 0.26, 1), dark: S('#2a2430', 0.42, 0.5), rubber: S('#231d26', 0.86), tan: S('#cf9455', 0.78, 0, { map: side(false), bumpMap: casing, bumpScale: 0.35 }), black: S('#3a333c', 0.8, 0, { bumpMap: casing, bumpScale: 0.35 }), tread: S('#262029', 0.9, 0, { bumpMap: knurl, bumpScale: 1.6 }), brass: S('#dca748', 0.22, 1), chain: S('#b9b2a8', 0.34, 1), wood: S('#cf9f62', 0.7, 0, { map: grain }), lens: S('#fff4d8', 0.2, 0, { emissive: '#ffd98c', emissiveIntensity: 0.6 }), red: S('#b3152b', 0.3, 0, { emissive: '#e0203a', emissiveIntensity: 0.6 }), wrap, weave, turns, hide };
   return mats;
 }
 
@@ -123,7 +131,7 @@ const LIGHT_ROAD = [34, 30, 26, 23, 20, 17, 15, 13, 11];
 
 export function createBike(cfg0 = STARTS[0].cfg) {
   const M = materials(), root = new THREE.Group(), body = new THREE.Group(), front = new THREE.Group(); root.add(body); body.add(front);
-  const paint = paintMat(), lugP = paintMat(), std = (o) => new THREE.MeshStandardMaterial(o), leather = std({ color: HIDE.tan, roughness: 0.5 }), tape = std({ color: HIDE.tan, roughness: 0.75, map: M.wrap }), cloth = std({ color: '#93844f', roughness: 0.92, map: M.weave });
+  const paint = paintMat(), lugP = paintMat(), std = (o) => new THREE.MeshStandardMaterial(o), leather = std({ color: HIDE.tan, roughness: 0.46, bumpMap: M.hide, bumpScale: 0.5 }), tape = std({ color: HIDE.tan, roughness: 0.72, map: M.wrap, bumpMap: M.turns, bumpScale: 2.2 }), cloth = std({ color: '#93844f', roughness: 0.92, map: M.weave });
   const word = std({ transparent: true, roughness: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), nameM = word.clone();
   const parts = {}, pop = {}, link = { m: null, n: 0, b: null, p: PITCH, zc: 0.048, o: { x: 0, y: 0, a: 0 } };
   const st = { cfg: { ...cfg0 }, F: null, pedal: 0.35, roll: 0, steer: 0, apart: 0, bare: 0, tubes: 0, gear: 5, gearNow: 5, sweep: 9, ring: 46, cogs: LIGHT_ROAD, dirty: 1, seen: null, word: true };
@@ -139,9 +147,9 @@ export function createBike(cfg0 = STARTS[0].cfg) {
   const drop = (...names) => { for (const n of names) { const g = parts[n]; if (!g) continue; g.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); g.removeFromParent(); delete parts[n]; } };
 
   function wheel(name, c, w, rear) {
-    const R = 0.342, r = w / 2, rr = R - r, g = new THREE.Group(), spin = new THREE.Group(), side = st.cfg.wall === 'tan' ? M.tan : M.rubber; g.name = name; g.add(spin);
+    const R = 0.342, r = w / 2, rr = R - r, g = new THREE.Group(), spin = new THREE.Group(), side = st.cfg.wall === 'tan' ? M.tan : M.black; g.name = name; g.add(spin);
     const prof = (a0, a1, n, k) => Array.from({ length: n + 1 }, (_, i) => { const a = lerp(a0, a1, i / n); return [rr + Math.cos(a) * r * k, Math.sin(a) * r * k]; }), in0 = rr - r * 0.6, inner = in0 - 0.013, fl = rear ? 0.030 : 0.024, hz = 0.026, L = [];
-    L.push([lathe(prof(-1.05, 1.05, 10, 1)), M.rubber], [lathe(prof(1, 2.55, 7, 0.985)), side], [lathe(prof(-2.55, -1, 7, 0.985)), side], [lathe([[in0 - 0.016, -0.001], [in0 - 0.010, -0.0095], [rr - r * 0.5, -0.0105], [rr - r * 0.5, 0.0105], [in0 - 0.010, 0.0095], [in0 - 0.016, 0.001]]), M.alloy]);
+    L.push([lathe(prof(-1.05, 1.05, 14, 1)), M.tread], [lathe(prof(1, 2.55, 8, 0.985)), side], [flipU(lathe(prof(-2.55, -1, 8, 0.985))), side], [lathe([[in0 - 0.016, -0.001], [in0 - 0.010, -0.0095], [rr - r * 0.5, -0.0105], [rr - r * 0.5, 0.0105], [in0 - 0.010, 0.0095], [in0 - 0.016, 0.001]]), M.alloy]);
     for (let i = 0; i < 32; i++) { const a = i / 32 * TAU, s = i % 2 ? 1 : -1, h = a + ((i >> 1) % 2 ? 1 : -1) * 1.05; L.push([tube(V(Math.cos(h) * fl, Math.sin(h) * fl, s * hz), V(Math.cos(a) * inner, Math.sin(a) * inner, s * 0.002), 0.0010, 0.0010, 4), M.chrome]); }
     L.push([disc(0.013, 0.09), M.alloy], [disc(fl + 0.004, 0.004, 0, 0, hz), M.alloy], [disc(fl + 0.004, 0.004, 0, 0, -hz), M.alloy], [tube(V(0, 0, -0.065), V(0, 0, 0.065), 0.0048), M.chrome], [tube(V(inner + 0.002, 0), V(inner - 0.034, 0), 0.0026), M.brass]); if (st.cfg.gears === 'hub' && rear) L.push([disc(0.041, 0.052), M.alloy]);
     fill(L, spin); g.userData = { away: V(...AWAY[name]), home: c.clone().sub(rear ? V(0, 0) : st.F.crown) }; (rear ? body : front).add(g); parts[name] = g; return spin;
@@ -200,7 +208,7 @@ export function createBike(cfg0 = STARTS[0].cfg) {
         const u = i / n, e = Math.sqrt(clamp(Math.min(u, 1 - u) * 14)), w = wide(u) * Math.max(0.05, e) * k, x = 0.148 - u * 0.278, top = 0.004 * Math.cos(u * 5.2) + 0.006 * u * u - (1 - e) * 0.008, skirt = 0.030 * (0.5 + 0.5 * Math.abs(Math.sin(u * 3.1))) * Math.max(0.25, e);
         for (let j = 0; j <= m; j++) { const a = j / m * TAU, c = Math.cos(a), s = Math.sin(a); p.push(x0 + x, y + top + (s > 0 ? s * 0.010 : s * skirt), c * w * (s < 0 ? 1 + s * 0.16 : 1)); if (i < n && j < m) { const q = i * (m + 1) + j; ix.push(q, q + 1, q + m + 1, q + 1, q + m + 2, q + m + 1); } }
       }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); L.push([g, leather]);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: p.length / 3 * 2 }, (_, i) => (i % 2 ? p[(i >> 1) * 3 + 2] : p[(i >> 1) * 3]) * 5.5), 2)); g.setIndex(ix); g.computeVertexNormals(); L.push([g, leather]);
       for (const s of [-1, 1]) {
         L.push([curve([V(x0 + 0.120, y - 0.012, s * 0.008), V(x0 + 0.070, y - 0.034, s * 0.020), V(x0 - 0.030, y - 0.036, s * 0.022), V(x0 - 0.100, y - 0.010, s * 0.044)], 0.0034, 24, 8), M.chrome]); for (const z of [0.022, 0.045, 0.062]) L.push([ball(0.0042, x0 - 0.112 + (z > 0.05 ? 0.012 : 0), y + 0.011 - (z > 0.05 ? 0.005 : 0), s * z * (sport ? 0.88 : 1.02), 8), M.brass]);
         if (st.cfg.bars === 'swept') L.push([curve(Array.from({ length: 26 }, (_, i) => V(x0 - 0.086 + Math.cos(i * 1.3) * 0.015, y - 0.058 + i * 0.0018, s * 0.040 + Math.sin(i * 1.3) * 0.015)), 0.0026, 90, 6), M.chrome]);

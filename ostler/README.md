@@ -27,7 +27,9 @@ Add `?reel` to the home or build page for a hands-free tour.
 - `js/bike.js` makes the bicycle: frame geometry per size, brazed sleeves, 32 laced spokes a wheel, and a chain that follows its own sprockets.
 - `js/data.js` holds prices, paints, sizes, the fitting sums and the link format.
 - `js/room.js` is the light, the floor and the shutter. `js/home.js` is the story on the home page.
-- Drawing stops off screen and in hidden tabs, and resolution drops on slow machines. Without WebGL the pages show still pictures. With reduced motion, nothing moves by itself.
+- `js/dawn.js` is the road at the end: sky, fells, trees, a dry stone wall and telephone wires, in layers that move at their real distances.
+- `tex/` holds the surfaces and the landscape. They are all made by code, by the pages in `tools/`. No photographs are used.
+- Drawing stops when nothing moves, off screen and in hidden tabs, and resolution drops on slow machines. Without WebGL the pages show still pictures. With reduced motion, nothing moves by itself.
 
 ## Run it
 

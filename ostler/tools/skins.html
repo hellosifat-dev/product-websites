@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Render the surfaces</title><style>body{margin:0;background:#888}canvas{width:32%;margin:2px}</style>
+<script type="module">
+// Surfaces that repeat. Red: how light. Green and blue: which way it leans. The colour itself is decided on the page.
+import { plate, NOISE } from './dale.js'; window.out = {};
+const HEAD = `${NOISE} varying vec2 v; uniform vec2 R;
+vec3 cell(vec2 p, float n){ vec2 i = floor(p), f = fract(p); float a = 9., b = 9., id = 0.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), c = mod(i + g, n); vec2 o = vec2(h1(c + 1.7), h1(c + 9.2)); float d = length(g + o - f); if (d < a) { b = a; a = d; id = h1(c + 4.4); } else if (d < b) b = d; } return vec3(a, b - a, id); }
+float p2(vec2 p, float n){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h1(mod(i, n)), h1(mod(i + vec2(1,0), n)), f.x), mix(h1(mod(i + vec2(0,1), n)), h1(mod(i + vec2(1,1), n)), f.x), f.y); }
+float f2(vec2 p, float n, int o){ float s = 0., a = .5; for (int i = 0; i < 9; i++) { if (i >= o) break; s += a * p2(p, n); p = p * 2.; n *= 2.; p += 7.; a *= .5; } return s; }
+float seg(vec2 p, vec2 a, vec2 b){ vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0., 1.)); }
+float scr(vec2 u, float n, float w){ float s = 0.; for (int i = 0; i < 46; i++) { float k = float(i) + n; vec2 a = vec2(h1(vec2(k, 1.3)), h1(vec2(k, 7.1))), d = (vec2(h1(vec2(k, 3.3)), h1(vec2(k, 5.9))) - .5) * vec2(.5, .18); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 q = u + vec2(x, y); float l = seg(q, a, a + d); s = max(s, smoothstep(w, w * .3, l) * (.3 + .7 * h1(vec2(k, 2.2))) * step(.25, f2(u * 40., 40., 3))); } } return s; }`;
+const END = 'void main(){ vec2 u = v, e = vec2(1. / R.x, 0.); float a = H(u), gx = (H(u - e) - H(u + e)) * GAIN, gy = (H(u - e.yx) - H(u + e.yx)) * GAIN; gl_FragColor = vec4(clamp(A(u), 0., 1.), clamp(.5 + gx, 0., 1.), clamp(.5 + gy, 0., 1.), 1.); }';
+const go = (n, s, w, h, k = 0.9) => { const c = plate(w, h, HEAD + s + END, {}, 1); out[n] = c.toDataURL('image/webp', k); document.body.append(c); };
+// poured floor, trowelled and walked on: 4 m
+go('floor.webp', `
+#define GAIN 1.1
+float H(vec2 u){ float t = f2(u * vec2(6., 6.), 6., 7), pit = cell(u * 70., 70.).x; float ho = smoothstep(.17, .05, pit) * step(.80, cell(u * 70., 70.).z); return t * .9 + f2(u * 120., 120., 3) * .10 - ho * .30 - scr(u, 3., .0011) * .10; }
+float A(vec2 u){ float a = f2(u * 5., 5., 6), b = f2(u * 18. + 3., 18., 6), c = f2(u * 160., 160., 3), st = smoothstep(.54, .72, f2(u * 4. + 11., 4., 6)), sp = smoothstep(.16, .06, cell(u * 34., 34.).x) * step(.82, cell(u * 34., 34.).z); vec3 q = cell(u * 70., 70.); return .70 + .34 * (a - .5) + .22 * (b - .5) + .10 * (c - .5) - .16 * st - .07 * sp - .12 * smoothstep(.17, .05, q.x) * step(.80, q.z) + .13 * scr(u, 3., .0011) - .16 * scr(u, 90., .0016); }`, 1024, 1024);
+// chippings rolled into tar: 2 m
+go('road.webp', `
+#define GAIN .42
+float S(vec2 u, out float id){ vec3 a = cell(u * 110., 110.), b = cell(u * 190. + 3., 190.); id = mix(b.z, a.z, step(.35, a.z)); return max(smoothstep(.04, .34, a.y) * step(.35, a.z), smoothstep(.04, .30, b.y) * .62); }
+float H(vec2 u){ float i; return S(u, i) * (.72 + .5 * i) + f2(u * 8., 8., 4) * .5; }
+float A(vec2 u){ float i, s = S(u, i), w = f2(u * 6., 6., 6); return .20 + s * (.22 + .46 * i * i) + .22 * (w - .5) - .05 * smoothstep(.55, .7, f2(u * 3. + 5., 3., 5)); }`, 1024, 1024, 0.74);
+// what years do to a painted shutter: red dirt, green chips, blue dents
+const c = plate(1024, 1024, HEAD + `void main(){ vec2 u = v; float a = f2(u * 5., 5., 7), run = f2(vec2(u.x * 60., u.y * 3.), 60., 5), fine = f2(u * 90., 90., 4); float dirt = .62 + .5 * (a - .5) + .35 * (run - .5) + .14 * (fine - .5); float ch = cell(u * 26., 26.).z, k = cell(u * 26. + (f2(u * 60., 60., 3) - .5) * .9, 26.).x; float chip = smoothstep(.20, .10, k) * step(.90, ch) + scr(u, 20., .0010) * .35; float dent = f2(u * 7. + 2., 7., 3); gl_FragColor = vec4(clamp(dirt, 0., 1.), clamp(chip, 0., 1.), dent, 1.); }`, {}, 1); out['shut.webp'] = c.toDataURL('image/webp', 0.86); document.body.append(c);
+// the arch itself: brick under thirty coats of paint. Grey, so the page can multiply it into any colour
+const b = plate(1024, 1024, HEAD + `
+vec2 bk(vec2 u, out vec2 id){ vec2 q = u * vec2(6., 18.); float row = floor(q.y); q.x += mod(row, 2.) * .5; id = vec2(mod(floor(q.x), 6.), row); return fract(q); }
+float H(vec2 u){ vec2 w = u + (vec2(f2(u * 24., 24., 4), f2(u * 24. + 5., 24., 4)) - .5) * .0035, id, f = bk(w, id); vec2 d = min(f, 1. - f) * vec2(170., 57.); float m = min(d.x, d.y), face = smoothstep(1.2, 6.5, m); return face * (1. + .22 * (h1(id + 2.) - .5)) + .16 * f2(u * 36., 36., 5) * face + .10 * f2(u * 90., 90., 3) + .25 * smoothstep(.16, .03, cell(u * 40., 40.).x) * step(.93, cell(u * 40., 40.).z) * -1.; }
+void main(){ vec2 u = v, e = vec2(1.6 / R.x, 0.), id; bk(u, id); float gx = H(u - e) - H(u + e), gy = H(u - e.yx) - H(u + e.yx), a = H(u); float l = .80 + .20 * gy - .10 * gx; l *= .90 + .12 * smoothstep(.1, .9, a); l *= .965 + .05 * h1(id + 7.); l *= .94 + .12 * f2(u * 4., 4., 5); l = .5 + (l - .5) * .82; l *= 1.22; gl_FragColor = vec4(vec3(clamp(l, 0., 1.)), 1.); }`, {}, 1); out['brick.webp'] = b.toDataURL('image/webp', 0.8); document.body.append(b);
+window.done = true;
+</script>

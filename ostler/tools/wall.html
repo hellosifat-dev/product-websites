@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>Render the wall</title><style>body{margin:0;background:#c99}canvas{display:block;margin-bottom:4px}</style>
+<script type="module">
+import { strip } from './wall.js'; const q = new URLSearchParams(location.search), c = strip(+q.get('w') || 4096); window.out = { 'wall.webp': c.toDataURL('image/webp', 0.86) }; document.body.append(c); window.done = true;
+</script>

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Render the dale</title><style>body{margin:0;background:#888;font:12px sans-serif}canvas{display:block;width:100%;margin-bottom:4px}</style>
+<script type="module">
+import { sky, fells, FAR, MID, tree, sprite, plant } from './dale.js'; import { R, cvs } from './render.js';
+const say = (c) => document.body.append(c), q = new URLSearchParams(location.search), small = +q.get('s') || 1; window.out = {}; const keep = (n, c, k = 0.86) => { out[n] = c.toDataURL('image/webp', k); say(c); };
+const trees = [tree(1, { size: 9 }), tree(2, { size: 8, wide: 1.2, leaf: '#6d6a26', low: 0.1 }), tree(3, { size: 10, wide: 0.85, leaf: '#4f5f26' }), tree(5, { size: 5, wide: 1.35, leaf: '#66652a', low: 0.02, n: 16 })].map((t) => sprite(t, 640)); const row = cvs(2600, 640, (x) => { let a = 0; for (const t of trees) { x.drawImage(t, a, 0); a += t.width + 8; } });
+keep('sky.webp', sky(2048 * small, 1024 * small), 0.9);
+const r = R(77), F = fells(FAR, 4096 * small, 490 * small), M = fells(MID, 4096 * small, 640 * small), some = (n, z0, z1, hs) => Array.from({ length: n }, () => { const k = Math.floor(r() * 4); return { x: r(), z: z0 + (z1 - z0) * r() * r(), k, h: hs * (0.7 + r() * 0.6) }; });
+const woods = (n, m, z0, z1, hs, sx, sz) => Array.from({ length: n }, () => { const x = r(), z = z0 + (z1 - z0) * r(); return Array.from({ length: m }, () => ({ x: (x + (r() - 0.5) * sx + 1) % 1, z: z + (r() - 0.5) * sz, k: Math.floor(r() * 4), h: hs * (0.7 + r() * 0.6) })); }).flat();
+keep('far.webp', plant(F, FAR, trees, [...some(60, 900, 2200, 13), ...woods(14, 40, 950, 2100, 13, 0.028, 90)])); keep('mid.webp', plant(M, MID, trees, [...some(16, 150, 560, 10), ...woods(8, 9, 230, 600, 11, 0.05, 60)]));
+out['tree.webp'] = trees[3].toDataURL('image/webp', 0.86); say(row); window.done = true;
+</script>
