@@ -16,8 +16,8 @@ export const look = { wood: WOODS[store.get('wood')] ? store.get('wood') : 'ash'
 const heard = []; export const onLook = (f) => heard.push(f);
 export function setLook(o) { Object.assign(look, o); store.set('wood', look.wood); store.set('cloth', look.cloth); mark(); heard.forEach((f) => f(look)); }
 const mark = () => { $$('[data-wood]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.wood === look.wood)); $$('[data-cloth]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cloth === look.cloth)); $$('.wood-name').forEach((e) => { e.textContent = WOODS[look.wood].name; }); $$('.wood-note').forEach((e) => { e.textContent = WOODS[look.wood].note; }); $$('.cloth-name').forEach((e) => { e.textContent = CLOTHS[look.cloth].name; }); };
-$$('.woods').forEach((e) => { e.innerHTML = Object.entries(WOODS).map(([k, w]) => `<button type="button" data-wood="${k}" aria-label="${w.name}" style="--a:${w.a};--b:${w.b};--c:${w.c}"></button>`).join(''); });
-$$('.cloths').forEach((e) => { e.innerHTML = Object.entries(CLOTHS).map(([k, w]) => `<button type="button" data-cloth="${k}" aria-label="${w.name} wool" style="--a:${w.hex}"></button>`).join(''); });
+$$('.woods').forEach((e) => { e.innerHTML = Object.entries(WOODS).map(([k, w]) => `<button type="button" data-wood="${k}" aria-label="${w.name}" style="background-image:url(img/w-${k}.webp)"></button>`).join(''); });
+$$('.cloths').forEach((e) => { e.innerHTML = Object.entries(CLOTHS).map(([k, w]) => `<button type="button" data-cloth="${k}" aria-label="${w.name} wool" style="background-image:url(img/c-${k}.webp)"></button>`).join(''); });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-wood],[data-cloth]'); if (b) setLook(b.dataset.wood ? { wood: b.dataset.wood } : { cloth: b.dataset.cloth }); }); mark();
 
 /* ---------- the order list ---------- */
