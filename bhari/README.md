@@ -1,0 +1,25 @@
+# Bhari
+
+Heavy cotton hoodies and jackets from a rooftop in Old Dhaka
+
+**Live:** https://bhari.sifat.codes/
+
+![Bhari website preview](preview.jpg)
+
+## About
+- The home page is one long rooftop wall in three.js. Clothes hang from a washing line; you push them along it, turn one round, weigh it against iron weights, print your own words on its back, put it through a storm and end under a bulb you can switch off.
+- The clothes are sewn in code: a distance field becomes a mesh in a web worker, a small cloth simulation bends it, and the shader adds ribs, seams, stitches, dye and print. No model files.
+- Seven pages: home, shop with filters and a size finder, product, print studio with a shareable link, the building (a story you scroll down floor by floor), bag and checkout, and a 404.
+- Tools: live 3D product with dyes and sizes, print studio with price breaks, size finder, bag saved on the device, delivery by area, rooftop visit booking. Forms are validated and answer on the page; nothing is sent.
+- Designed for phones too, with keyboard controls, reduced motion and a version for browsers without WebGL. Add `?reel` to the address for a hands-free tour.
+
+## Use it
+Free to use under the MIT license: take the code for your own project.
+
+    npx serve .
+
+Open http://localhost:3000. It has no build step; three.js is bundled in `vendor/`.
+
+All demos: https://sifat.codes/#websites · Instagram: [@sifat.ahmed_](https://www.instagram.com/sifat.ahmed_/) · hello@sifat.email
+
+Built by [Sifat Ahmed](https://sifat.codes), full-stack developer.

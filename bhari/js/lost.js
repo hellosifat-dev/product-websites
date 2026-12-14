@@ -1,0 +1,3 @@
+// 404: the black hoodie is still pegged, and the wind has not stopped.
+import { $, reduced, isPhone, canGL, GOODS } from './core.js'; import { fontsReady } from './art.js';
+if (canGL()) { const [{ createStage }] = await Promise.all([import('./stage.js'), fontsReady()]); const g = GOODS.find((x) => x.id === 'rickshaw-zip'); const st = createStage($('#stage canvas'), { wall: '#8fb9d8', phone: isPhone, reduced, zoom: isPhone ? 0.85 : 0.86, shift: isPhone ? 0 : -0.2, y: isPhone ? -0.24 : 0 }); await st.hang(g, 'tomato'); st.start(); if (!reduced) setInterval(() => { if (st.st.running) st.gust(); }, 3400); }

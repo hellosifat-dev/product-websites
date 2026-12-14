@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>On the line | Bhari</title>
+<meta name="description" content="Turn it round, change the dye, try the sizes and move the sun. Heavy cotton from a rooftop in Old Dhaka.">
+<link rel="canonical" href="https://bhari.sifat.codes/product.html">
+<meta name="theme-color" content="#94cbb0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2394cbb0'/%3E%3Cpath d='M4 17q28 8 56 0' stroke='%23123a33' stroke-width='3' fill='none'/%3E%3Cpath d='M32 19v4M24 25h16l14 10-5 8-6-4v17H21V39l-6 4-5-8z' fill='%2322419c'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bhari">
+<meta property="og:title" content="On the line | Bhari">
+<meta property="og:description" content="Turn it round, change the dye, try the sizes and move the sun. Heavy cotton from a rooftop in Old Dhaka.">
+<meta property="og:url" content="https://bhari.sifat.codes/product.html">
+<meta property="og:image" content="https://bhari.sifat.codes/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="On the line | Bhari">
+<meta name="twitter:description" content="Turn it round, change the dye, try the sizes and move the sun. Heavy cotton from a rooftop in Old Dhaka.">
+<meta name="twitter:image" content="https://bhari.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..800&family=Anek+Latin:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="p-prod">
+<a class="skip" href="#main">Skip to content</a>
+<header class="head" id="head">
+  <a class="brand" href="index.html" aria-label="Bhari, home"><b>Bhari</b><span lang="bn">ভারী</span></a>
+  <nav class="nav" aria-label="Main"><a href="shop.html">Shop</a><a href="print.html">Print your own</a><a href="building.html">The building</a><a href="index.html#roof">Visit</a></nav>
+  <button class="bag-btn" type="button" aria-controls="bag" aria-expanded="false" aria-label="Open your bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Bag</span> <b data-bag-count>0</b></button>
+  <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false"><span class="menu-peg" aria-hidden="true"><i></i><i></i></span><span class="menu-word">Menu</span></button>
+</header>
+<div class="menu" id="menu" hidden>
+  <svg class="menu-line" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q200 62 400 10" vector-effect="non-scaling-stroke"/></svg>
+  <nav aria-label="Menu"><ul><li style="--i:0"><a href="index.html">The line</a></li><li style="--i:1"><a href="shop.html">Shop</a></li><li style="--i:2"><a href="print.html">Print your own</a></li><li style="--i:3"><a href="building.html">The building</a></li><li style="--i:4"><a href="index.html#roof">Visit</a></li><li style="--i:5"><a href="bag.html">Your bag</a></li></ul></nav>
+  <p>Roof shop, 6th floor, 21 Kazi Goli, Old Dhaka. No lift.</p>
+</div>
+<main id="main">
+
+<section class="prod" id="prod" aria-labelledby="p-name">
+  <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><img id="p-img" alt="" width="900" height="1000">
+    <div class="stage-ui"><button type="button" class="chip" id="p-flip">Turn round</button><button type="button" class="chip" id="p-gust">Send a gust</button><label class="sun"><span>Time of day</span><input type="range" id="p-sun" min="0" max="100" value="38" aria-label="Time of day"></label></div>
+  </div>
+  <div class="buy">
+    <p class="crumb"><a href="shop.html">The whole line</a></p>
+    <h1 id="p-name">Bhari 500 hoodie</h1>
+    <p class="price" id="p-price"></p>
+    <p id="p-long"></p>
+    <form data-form="buy" novalidate>
+      <fieldset class="dyes" id="p-dyes"><legend>Dye: <b data-dye-name></b></legend><div></div></fieldset>
+      <fieldset class="sizes" id="p-sizes"><legend>Size: <b data-size-name></b></legend><div></div><p class="err" id="p-size-e"></p></fieldset>
+      <div class="row"><button class="btn" type="submit">Add to bag <span id="p-btn"></span></button><a class="btn ghost" id="p-own" href="print.html">Print on it</a></div>
+      <p class="note" id="p-stock" role="status"></p>
+    </form>
+  </div>
+</section>
+<section class="facts">
+  <div><h2>What it is made of</h2><ul id="p-made"></ul></div>
+  <div class="heavy"><h2>How heavy that is</h2><div id="p-bars" class="bars"></div><p>Cotton weight in grams per square metre. Most shops sell hoodies between 240 and 320.</p></div>
+  <div><h2>Measured flat, in cm</h2><table id="p-table"><caption class="sr">Size chart</caption></table></div>
+</section>
+<section class="next" aria-labelledby="nt"><h2 id="nt">Next on the line</h2><ul class="rail small" id="p-next"></ul></section>
+</main>
+<footer class="foot">
+  <div class="foot-line" data-footline aria-hidden="true"></div>
+  <div class="foot-in">
+    <p class="foot-big">Heavy things,<br>made slowly.</p>
+    <nav aria-label="Footer"><a href="shop.html">Shop</a><a href="print.html">Print your own</a><a href="building.html">The building</a><a href="index.html#roof">Visit the roof</a><a href="bag.html">Your bag</a></nav>
+    <p class="foot-ad">6th floor, 21 Kazi Goli<br>Old Dhaka 1100<br><a href="tel:+8801700555260">+880 1700 555 260</a><br><a href="mailto:roof@bhari.example">roof@bhari.example</a></p>
+  </div>
+  <p class="foot-base"><span>© 2026 Bhari. A fictional brand.</span><span>Website by <a href="https://sifat.codes/">Sifat Ahmed</a></span></p>
+</footer>
+<script type="module" src="js/product.js"></script>
+</body>
+</html>

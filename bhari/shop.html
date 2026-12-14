@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop the line | Bhari</title>
+<meta name="description" content="Eight heavy cotton pieces: hoodies, jackets, a sweatshirt and a 260 gram T-shirt. Filter by kind and size, sort by weight, and find your size.">
+<link rel="canonical" href="https://bhari.sifat.codes/shop.html">
+<meta name="theme-color" content="#94cbb0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2394cbb0'/%3E%3Cpath d='M4 17q28 8 56 0' stroke='%23123a33' stroke-width='3' fill='none'/%3E%3Cpath d='M32 19v4M24 25h16l14 10-5 8-6-4v17H21V39l-6 4-5-8z' fill='%2322419c'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bhari">
+<meta property="og:title" content="Shop the line | Bhari">
+<meta property="og:description" content="Eight heavy cotton pieces: hoodies, jackets, a sweatshirt and a 260 gram T-shirt. Filter by kind and size, sort by weight, and find your size.">
+<meta property="og:url" content="https://bhari.sifat.codes/shop.html">
+<meta property="og:image" content="https://bhari.sifat.codes/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shop the line | Bhari">
+<meta name="twitter:description" content="Eight heavy cotton pieces: hoodies, jackets, a sweatshirt and a 260 gram T-shirt. Filter by kind and size, sort by weight, and find your size.">
+<meta name="twitter:image" content="https://bhari.sifat.codes/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..800&family=Anek+Latin:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="p-shop">
+<a class="skip" href="#main">Skip to content</a>
+<header class="head" id="head">
+  <a class="brand" href="index.html" aria-label="Bhari, home"><b>Bhari</b><span lang="bn">ভারী</span></a>
+  <nav class="nav" aria-label="Main"><a href="shop.html" aria-current="page">Shop</a><a href="print.html">Print your own</a><a href="building.html">The building</a><a href="index.html#roof">Visit</a></nav>
+  <button class="bag-btn" type="button" aria-controls="bag" aria-expanded="false" aria-label="Open your bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Bag</span> <b data-bag-count>0</b></button>
+  <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false"><span class="menu-peg" aria-hidden="true"><i></i><i></i></span><span class="menu-word">Menu</span></button>
+</header>
+<div class="menu" id="menu" hidden>
+  <svg class="menu-line" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q200 62 400 10" vector-effect="non-scaling-stroke"/></svg>
+  <nav aria-label="Menu"><ul><li style="--i:0"><a href="index.html">The line</a></li><li style="--i:1"><a href="shop.html" aria-current="page">Shop</a></li><li style="--i:2"><a href="print.html">Print your own</a></li><li style="--i:3"><a href="building.html">The building</a></li><li style="--i:4"><a href="index.html#roof">Visit</a></li><li style="--i:5"><a href="bag.html">Your bag</a></li></ul></nav>
+  <p>Roof shop, 6th floor, 21 Kazi Goli, Old Dhaka. No lift.</p>
+</div>
+<main id="main">
+
+<section class="shop-head"><h1>The whole line</h1><p>Eight pieces, made in runs of a hundred. When a run is gone it comes back in another dye.</p></section>
+<section class="shop" aria-label="Products">
+  <form class="filters" data-form="filter" novalidate>
+    <div class="seg" role="group" aria-label="Kind" id="kinds"></div>
+    <div class="field inline"><label for="f-size">In stock in</label><select id="f-size"><option value="">any size</option></select></div>
+    <div class="field inline"><label for="f-sort">Sort by</label><select id="f-sort"><option value="line">order on the line</option><option value="heavy">heaviest first</option><option value="light">lightest first</option><option value="low">lowest price</option><option value="high">highest price</option></select></div>
+    <p id="count" role="status"></p>
+  </form>
+  <ul class="rail" id="rail"></ul>
+  <p class="empty" id="empty" hidden>Nothing on the line fits that. <button type="button" class="link" id="reset">Show everything</button></p>
+</section>
+<section class="finder" aria-labelledby="ft">
+  <div class="finder-copy"><h2 id="ft">Which size is yours?</h2><p>Measure a hoodie you already like, flat on a table, from armpit to armpit. Or use your chest.</p>
+    <form data-form="finder" novalidate>
+      <div class="seg" role="radiogroup" aria-label="What you measured"><button type="button" role="radio" aria-checked="true" data-m="chest">My chest</button><button type="button" role="radio" aria-checked="false" data-m="flat">A hoodie, flat</button></div>
+      <div class="field"><label for="cm"><span id="cm-l">Chest</span>: <output id="cm-o">104 cm</output></label><input type="range" id="cm" min="80" max="127" value="104"></div>
+      <div class="seg" role="radiogroup" aria-label="Fit"><button type="button" role="radio" aria-checked="false" data-fit="-1">Closer</button><button type="button" role="radio" aria-checked="true" data-fit="0">As drawn</button><button type="button" role="radio" aria-checked="false" data-fit="1">Bigger</button></div>
+    </form>
+    <p class="answer" role="status">Take <b id="fit-size">L</b> <span id="fit-why"></span></p>
+  </div>
+  <div class="finder-pic"><svg viewBox="0 0 520 440" role="img" aria-label="A hoodie laid flat with its measurements"><g id="fp"></g></svg></div>
+</section>
+</main>
+<footer class="foot">
+  <div class="foot-line" data-footline aria-hidden="true"></div>
+  <div class="foot-in">
+    <p class="foot-big">Heavy things,<br>made slowly.</p>
+    <nav aria-label="Footer"><a href="shop.html">Shop</a><a href="print.html">Print your own</a><a href="building.html">The building</a><a href="index.html#roof">Visit the roof</a><a href="bag.html">Your bag</a></nav>
+    <p class="foot-ad">6th floor, 21 Kazi Goli<br>Old Dhaka 1100<br><a href="tel:+8801700555260">+880 1700 555 260</a><br><a href="mailto:roof@bhari.example">roof@bhari.example</a></p>
+  </div>
+  <p class="foot-base"><span>© 2026 Bhari. A fictional brand.</span><span>Website by <a href="https://sifat.codes/">Sifat Ahmed</a></span></p>
+</footer>
+<script type="module" src="js/shop.js"></script>
+</body>
+</html>
