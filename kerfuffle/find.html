@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find a can near you | Kerfuffle</title>
+<meta name="description" content="A vending machine full of towns. Press a code and it drops the address of a shop that sells Kerfuffle.">
+<link rel="canonical" href="https://kerfuffle.sifat.codes/find.html">
+<meta name="theme-color" content="#FF93B6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FF93B6'/%3E%3Cg stroke='%234E0A2E' stroke-width='4'%3E%3Cellipse cx='21' cy='28' rx='12' ry='14' fill='%23fff'/%3E%3Cellipse cx='43' cy='28' rx='12' ry='14' fill='%23fff'/%3E%3C/g%3E%3Ccircle cx='24' cy='30' r='5' fill='%234E0A2E'/%3E%3Ccircle cx='40' cy='30' r='5' fill='%234E0A2E'/%3E%3Cpath d='M20 51q4-5 8 0t8 0 8 0' fill='none' stroke='%234E0A2E' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kerfuffle"><meta property="og:title" content="Find a can near you | Kerfuffle"><meta property="og:description" content="A vending machine full of towns. Press a code and it drops the address of a shop that sells Kerfuffle."><meta property="og:url" content="https://kerfuffle.sifat.codes/find.html"><meta property="og:image" content="https://kerfuffle.sifat.codes/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Find a can near you | Kerfuffle"><meta name="twitter:description" content="A vending machine full of towns. Press a code and it drops the address of a shop that sells Kerfuffle."><meta name="twitter:image" content="https://kerfuffle.sifat.codes/og.jpg">
+<script>(function(d,s){d.classList.add('js');try{if(s.getItem('kerfuffle-froth')){d.classList.add('frothed');s.removeItem('kerfuffle-froth')}else if(!s.getItem('kerfuffle-seen'))d.classList.add('first');s.setItem('kerfuffle-seen','1')}catch(e){}})(document.documentElement,sessionStorage)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&amp;family=Rethink+Sans:wght@500;700;800&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="find">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./">Kerfuffle</a>
+  <nav class="nav" aria-label="Main"><a href="flavours.html">Flavours</a><a href="line-up.html">The line-up</a><a href="six-pack.html">Six-pack</a><a href="find.html">Find a can</a></nav>
+  <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M12 1h16a11 11 0 0 1 0 22H12A11 11 0 0 1 12 1z" fill="currentColor"/><ellipse class="eye" cx="14" cy="12" rx="6" ry="5.500"/><circle class="eye" cx="29" cy="12" r="2.600"/></svg><span>Menu</span></button>
+</header>
+<nav id="menu" aria-label="Full menu"><div class="lid" aria-hidden="true"></div><div class="menu-in"><ul><li style="--i:0"><a href="./">The can</a></li><li style="--i:1"><a href="flavours.html">Flavours</a></li><li style="--i:2"><a href="line-up.html">The line-up</a></li><li style="--i:3"><a href="six-pack.html">Six-pack</a></li><li style="--i:4"><a href="find.html">Find a can</a></li></ul><p>The Old Ice House, The Stade, Folkestone<br><a href="tel:+441632960174">01632 960 174</a></p></div></nav>
+<main id="main">
+<section class="vend" data-tone="light" aria-labelledby="vend-h">
+  <div class="v-head"><h1 id="vend-h">Press a town</h1><p>The machine drops a can and prints the address. It has never once got stuck.</p><label for="town">Or type a town</label><input id="town" list="towns" autocomplete="off" placeholder="Norwich"><datalist id="towns"><option value="Folkestone"><option value="London"><option value="Bristol"><option value="Margate"><option value="Manchester"><option value="Leeds"><option value="Glasgow"><option value="Cardiff"><option value="Norwich"></datalist><p class="v-err err" role="alert"></p></div>
+  <div class="machine"><div class="glass"><button class="cell" type="button" data-code="A1" aria-label="Folkestone, code A1"><img src="img/can-0.webp" alt="" width="420" height="640"><i class="coil" aria-hidden="true"></i><span><b>A1</b>Folkestone</span></button><button class="cell" type="button" data-code="A2" aria-label="London, code A2"><img src="img/can-2.webp" alt="" width="420" height="640"><i class="coil" aria-hidden="true"></i><span><b>A2</b>London</span></button><button class="cell" type="button" data-code="A3" aria-label="Bristol, code A3"><img src="img/can-3.webp" alt="" width="420" height="640"><i class="coil" aria-hidden="true"></i><span><b>A3</b>Bristol</span></button><button class="cell" type="button" data-code="B1" aria-label="Margate, code B1"><img src="img/can-1.webp" alt="" width="420" height="640"><i class="coil" aria-hidden="true"></i><span><b>B1</b>Margate</span></button><button class="cell" type="button" data-code="B2" aria-label="Manchester, code B2"><img src="img/can-2.webp" alt="" width="420" height="640"><i class="coil" aria-hidden="true"></i><span><b>B2</b>Manchester</span></button><button class="cell" type="button" data-code="B3" aria-label="Leeds, code B3"><img src="img/can-0.webp" alt="" width="420" height="640"><i class="coil" aria-hidden="true"></i><span><b>B3</b>Leeds</span></button><button class="cell" type="button" data-code="C1" aria-label="Glasgow, code C1"><img src="img/can-3.webp" alt="" width="420" height="640"><i class="coil" aria-hidden="true"></i><span><b>C1</b>Glasgow</span></button><button class="cell" type="button" data-code="C2" aria-label="Cardiff, code C2"><img src="img/can-1.webp" alt="" width="420" height="640"><i class="coil" aria-hidden="true"></i><span><b>C2</b>Cardiff</span></button><button class="cell" type="button" data-code="C3" aria-label="Norwich, code C3"><img src="img/can-0.webp" alt="" width="420" height="640"><i class="coil" aria-hidden="true"></i><span><b>C3</b>Norwich</span></button></div>
+    <div class="side"><output class="lcd">Hello</output><div class="pad"><button type="button" data-key="A">A</button><button type="button" data-key="B">B</button><button type="button" data-key="C">C</button><button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button></div><div class="slotout"><div class="ticket" role="status"></div></div></div><div class="tray" aria-hidden="true"></div></div>
+</section>
+<section class="stock" data-tone="dark" aria-labelledby="stock-h"><div><h2 id="stock-h">Want it in your shop?</h2><p>The smallest order is four boxes, which is 96 cans. We bring them ourselves within thirty miles, and drive slowly.</p></div>
+  <form data-form id="trade" class="paper"><h2>Tell us where you are</h2><label for="t-shop">Name of the shop</label><input id="t-shop" name="shop" data-rule="text" autocomplete="organization"><label for="t-post">Postcode</label><input id="t-post" name="post" data-rule="post" autocomplete="postal-code"><label for="t-mail">Email</label><input id="t-mail" name="email" type="email" data-rule="email" autocomplete="email"><button class="btn" type="submit">Ask for a box</button></form></section>
+</main>
+<footer class="foot" data-tone="dark">
+  <div class="f-a"><a class="brand" href="./">Kerfuffle</a><p>Four fizzy drinks made in an old ice house by the harbour. Nobody here is allowed to run.</p></div>
+  <div><h3>Find us</h3><p>The Old Ice House, The Stade<br>Folkestone CT19 6AB<br>The hatch is open every day, 10 to 5</p></div>
+  <div><h3>Complain</h3><ul><li><a href="mailto:sorry@kerfuffle.example">sorry@kerfuffle.example</a></li><li><a href="tel:+441632960174">01632 960 174</a></li></ul></div>
+  <div><h3>Look around</h3><ul><li><a href="flavours.html">Flavours</a></li><li><a href="line-up.html">The line-up</a></li><li><a href="six-pack.html">Six-pack</a></li><li><a href="find.html">Find a can</a></li></ul></div>
+  <div class="foot-end"><span>© 2026 Kerfuffle</span><a href="https://sifat.codes/">Website by Sifat Ahmed</a></div>
+</footer>
+<canvas id="froth" aria-hidden="true"></canvas>
+<div class="suds" aria-hidden="true"><svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V34a40 30 0 0 1 80 0a40 34 0 0 1 80 0a40 34 0 0 1 80 0a40 30 0 0 1 80 0a40 34 0 0 1 80 0a40 34 0 0 1 80 0a40 30 0 0 1 80 0a40 34 0 0 1 80 0a40 34 0 0 1 80 0a40 30 0 0 1 80 0a40 34 0 0 1 80 0a40 34 0 0 1 80 0a40 30 0 0 1 80 0a40 34 0 0 1 80 0a40 34 0 0 1 80 0V60z"/></svg></div>
+<script type="module" src="js/find.js"></script>
+</body>
+</html>
