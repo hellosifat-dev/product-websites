@@ -6,6 +6,9 @@ Made by [Sifat Ahmed](https://sifat.codes). Browse every demo with previews at *
 
 | Site | What it is | Live |
 |---|---|---|
+| [Ostler](ostler) | Handbuilt steel bicycles from Leeds: a 3D bicycle you take apart, braze, paint and build for yourself | [ostler.sifat.codes](https://ostler.sifat.codes/) |
+| [Aludel](aludel) | Perfume house in Évora: refracting glass bottles whose liquids each move in their own way, and a mix-your-own bench | [aludel.sifat.codes](https://aludel.sifat.codes/) |
+| [Bhari](bhari) | Heavy cotton streetwear from Old Dhaka: clothes on a 3D washing line, a weighing scale and a print studio | [bhari.sifat.codes](https://bhari.sifat.codes/) |
 | [Shonali Cha](shonali-cha) | Sylhet tea house: each blend in a glass on its own colour field, plus a build-your-blend tin | [shonali-cha.sifat.codes](https://shonali-cha.sifat.codes/) |
 | [Maison Noor](maison-noor) | Old Dhaka perfume house: a 3D glass bottle in a new colour world for each of four scents | [maison-noor.sifat.codes](https://maison-noor.sifat.codes/) |
 | [Rasa Press](rasa-press) | Dhaka cold-press juice bar: poster-bright slides with fruit flying around each drink, a bottle builder and delivery | [rasa-press.sifat.codes](https://rasa-press.sifat.codes/) |
