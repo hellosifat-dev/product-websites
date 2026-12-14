@@ -5,7 +5,7 @@ import { bag } from './bag.js';
 const book = $('.cut-book');
 if (book) {
   const sets = { top: PIECES.filter(p => p.cut === 'top' && p.id !== 'slip'), bottom: PIECES.filter(p => p.cut === 'bottom' && p.id !== 'dungarees'), feet: PIECES.filter(p => p.cut === 'feet') }, rows = [];
-  const pic = p => `<img src="img/${p.id}.webp" alt="${p.name}" draggable="false">`, words = p => `<b>${p.name}</b><span>${eur(p.price)}</span>`, tint = p => p.look.paper;
+  const pic = p => `<img src="img/${innerWidth < 800 ? 'm/' : ''}${p.id}.webp" alt="${p.name}" draggable="false">`, words = p => `<b>${p.name}</b><span>${eur(p.price)}</span>`, tint = p => p.look.paper;
   const sum = () => { const ps = rows.map(r => r.list[r.i]); $('.mix-sum').textContent = eur(ps.reduce((n, p) => n + p.price, 0)); $('.mix-names').textContent = ps.map(p => p.name).join(', '); };
   for (const [k, list] of Object.entries(sets)) {
     const el = $('.cut-' + k, book), L = $('.cut-l', el), R = $('.cut-r', el), leaf = $('.leaf', el), F = $('.leaf-f', el), B = $('.leaf-b', el), r = { el, list, i: k === 'top' ? 4 : 1, busy: false }; rows.push(r); const N = list.length, at = i => list[(i + N) % N];
