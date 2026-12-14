@@ -8,7 +8,7 @@ const clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b 
 let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 /* ---------- the eight things we make, as cuts ---------- */
-const base = { half: 0.300, hem: -0.700, shoulder: [0.250, -0.058], angle: 33, sleeve: 0.575, bicep: 0.198, wrist: 0.132, neckW: 0.092, neckF: -0.088, neckB: -0.020, bend: 0.10, fill: 0.121, ribHem: 0.86, ribCuff: 0.64 };
+const base = { half: 0.300, hem: -0.700, shoulder: [0.246, -0.070], angle: 33, sleeve: 0.575, bicep: 0.198, wrist: 0.132, neckW: 0.092, neckF: -0.088, neckB: -0.020, bend: 0.10, fill: 0.121, ribHem: 0.86, ribCuff: 0.64 };
 export const CUTS = {
   hoodie: { ...base, hood: 1 },
   shell: { ...base, hood: 1, ribHem: 0, hem: -0.725, bend: 0.22, fill: 0.110, half: 0.305 },
@@ -17,7 +17,7 @@ export const CUTS = {
   jacket: { ...base, collar: 'shirt', ribHem: 0, ribCuff: 0, half: 0.312, hem: -0.715, wrist: 0.142, bend: 0.30, neckF: -0.070, fill: 0.110 },
   tee: { ...base, collar: 'crew', short: 1, ribHem: 0, ribCuff: 0, sleeve: 0.235, bicep: 0.200, wrist: 0.182, angle: 30, hem: -0.720, half: 0.292, bend: 0.11, fill: 0.077, neckF: -0.100, card: 0.026, wide: 0.66 },
 };
-const RIB = 0.066, BAR = 0.45;
+const RIB = 0.066, BAR = 0.44;
 
 /* ---------- outlines ---------- */
 function resample(pts, h, n) {
@@ -132,9 +132,9 @@ function simulate(g, X, { frames, sub = 8, bend, tune = 1, log }) {
       for (let m = 0; m < 3; m++) { const vi = P[i * 3 + m] - O[i * 3 + m], vj = P[j * 3 + m] - O[j * 3 + m], av = (vi + vj) / 2; O[i * 3 + m] -= (av - vi) * 0.25; O[j * 3 + m] -= (av - vj) * 0.25; } } }
   };
   // the hanger: a curved beech bar with rounded ends, and for hoods a paper head
-  const bar = Array.from({ length: 33 }, (_, i) => { const x = (i / 32 - 0.5) * BAR, w = abs(x); return [x, -0.026 - w ** 1.35 * 0.40, 0.012 * cos(x * 7), mix(0.011, 0.016, ss(0.1, 0.2, w))]; });
+  const bar = Array.from({ length: 33 }, (_, i) => { const x = (i / 32 - 0.5) * BAR, w = abs(x); return [x, -0.022 - w * 0.22 - max(0, w - 0.14) ** 2 * 6.5, 0.012 * cos(x * 7), mix(0.011, 0.027, ss(0.09, 0.2, w))]; });
   // the shoulder seam sits on the bar; heavy cotton does not slide
-  const pins = []; V.forEach((v, i) => { const ax = abs(v.u); if (v.piece !== 1 || ax < c.neckW - 1e-6 || ax > 0.222) return; const t = clamp(ax / BAR / 2); let top = null; for (const p of pl.top) if (abs(p[0] - ax) < 0.02 && abs(p[1] - v.v) < 0.004) top = p; if (!top) return; const x = v.u * 0.99, f = clamp((x / BAR + 0.5) * 32, 0, 31.999), a = floor(f), q = f - a; pins.push([i, x, mix(bar[a][1], bar[a + 1][1], q) + mix(bar[a][3], bar[a + 1][3], q) + 0.004, mix(bar[a][2], bar[a + 1][2], q)]); });
+  const pins = []; V.forEach((v, i) => { const ax = abs(v.u); if (v.piece !== 1 || ax < c.neckW - 1e-6 || ax > 0.185) return; const t = clamp(ax / BAR / 2); let top = null; for (const p of pl.top) if (abs(p[0] - ax) < 0.02 && abs(p[1] - v.v) < 0.004) top = p; if (!top) return; const x = v.u * 0.99, f = clamp((x / BAR + 0.5) * 32, 0, 31.999), a = floor(f), q = f - a; pins.push([i, x, mix(bar[a][1], bar[a + 1][1], q) + mix(bar[a][3], bar[a + 1][3], q) + 0.004, mix(bar[a][2], bar[a + 1][2], q)]); });
   // the crown is held, so the hood stays up and the rest of it can slump
   const crown = []; if (c.hood) { const m = map[4]; for (let k = m.nBot; k <= m.nBot + m.nSeam; k++) { const [u, v] = m.P[k]; if (v < 0.373) continue; crown.push([m.ids[k], 0.302 - 0.012 * ss(0.02, -0.02, u) - 0.03 * ss(0.08, 0.16, u), 0.104 - u * 1.02]); } }
   // a sewn collar keeps its own shape: double cloth, steamed on a form

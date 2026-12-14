@@ -64,7 +64,7 @@ async function start() {
   if (!canGL()) { document.body.classList.add('flat'); return; }
   const [{ createRoof }] = await Promise.all([import('./roof.js'), fontsReady()]);
   try {
-    api = createRoof($('#scene'), { phone: isPhone, reduced, on: { frame: drawTags, over: (id) => { over = id; }, touch: () => nudge?.classList.add('gone'), pick: (id) => { if (Math.round(api.state.kk) !== 1) location.href = `product.html?id=${id}`; }, scale: scaleSays, printed, bulb: bulbSays, storm: (v) => rain.classList.toggle('on', v) } });
+    api = await createRoof($('#scene'), { phone: isPhone, reduced, on: { frame: drawTags, over: (id) => { over = id; }, touch: () => nudge?.classList.add('gone'), pick: (id) => { if (Math.round(api.state.kk) !== 1) location.href = `product.html?id=${id}`; }, scale: scaleSays, printed, bulb: bulbSays, storm: (v) => rain.classList.toggle('on', v) } });
   } catch (err) { document.body.classList.add('flat'); return; }
   api.fit(1.02); api.dress(); const [k, e] = where(); api.jump(k, e); scaleSays(0, MASS.map(() => false));
   await api.warm(); { const [k2, e2] = where(); api.jump(k2, e2); }

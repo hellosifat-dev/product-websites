@@ -17,10 +17,11 @@ export function dress(it, g, dye) { it.print({ front: g.cut.zip || g.cut.placket
 
 export function createStage(canvas, { wall = '#94cbb0', phone = false, reduced = false, zoom = 1, shift = 0, drag = true, y = 0 } = {}) {
   const box = canvas.parentElement, renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.debug.checkShaderErrors = false; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 30);
   const hemi = new THREE.HemisphereLight('#fff', '#888', 1), sun = new THREE.SpotLight('#fff', 3, 0, 0.36, 0.3, 0); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.005; sun.shadow.radius = 2.4; sun.shadow.camera.near = 1; sun.shadow.camera.far = 12; scene.add(hemi, sun, sun.target);
   const wm = wallMat({ color: wall, under: '#ded5c2' }), wallM = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), wm); wallM.position.set(0, -0.6, -0.72); wallM.receiveShadow = true; scene.add(wallM);
+  const along = (hex) => { wm.userData.u.uOff.value = (parseInt(hex.slice(1), 16) % 97) * 1.37; }; along(wall); // every colour is another stretch of wall
   // the line, sagging where the garment hangs
   const rc = document.createElement('canvas'); rc.width = rc.height = 32; { const x = rc.getContext('2d'); x.fillStyle = '#e8e1cd'; x.fillRect(0, 0, 32, 32); x.strokeStyle = '#8f8871'; x.lineWidth = 5; for (let i = -1; i < 3; i++) { x.beginPath(); x.moveTo(i * 16, 32); x.lineTo(i * 16 + 32, 0); x.stroke(); } } const rt = new THREE.CanvasTexture(rc); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.repeat.set(160, 1); rt.colorSpace = THREE.SRGBColorSpace;
   const rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-4.5, -2.5, -1, 0, 1, 2.5, 4.5].map((x) => new THREE.Vector3(x, 0.003 + Math.abs(x) * 0.052, 0))), 90, 0.0075, 6), new THREE.MeshStandardMaterial({ map: rt, roughness: 0.9 })); rope.castShadow = true; scene.add(rope);
@@ -55,7 +56,7 @@ export function createStage(canvas, { wall = '#94cbb0', phone = false, reduced =
     turn(back) { if (!g) return; g.yawTo = Math.round(g.yaw / TAU) * TAU + (back ? Math.PI : 0); if (reduced) { g.yaw = g.yawTo; g.rest(); api.still(2); } },
     get back() { return g ? Math.cos(g.yawTo) < 0 : false; },
     gust() { if (reduced || !g) return; st.gust = 1.15; g.push(5, 3, 0.8, -0.1); }, day(v) { st.dayTo = v; if (reduced) { st.day = v; api.still(2); } },
-    still(n = 2) { for (let i = 0; i < n; i++) step(1 / 60, T += 1 / 60); renderer.render(scene, cam); }, start, halt, size_: size, wall(hex) { wm.userData.u.uC.value.set(hex); },
+    still(n = 2) { for (let i = 0; i < n; i++) step(1 / 60, T += 1 / 60); renderer.render(scene, cam); }, start, halt, size_: size, wall(hex) { along(hex); wm.userData.u.uC.value.set(hex); },
     pixels: () => canvas.toDataURL('image/jpeg', 0.9), dispose() { halt(); ro.disconnect(); cache.forEach((c) => c.dispose()); renderer.dispose(); },
   };
   const ro = new ResizeObserver(size); ro.observe(box); size(); light();

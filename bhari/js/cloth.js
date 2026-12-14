@@ -27,16 +27,17 @@ export function pattern(o) {
 let fuzz;
 export function noiseTexture() {
   if (fuzz) return fuzz;
-  const S = 256, d = new Uint8Array(S * S * 4); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const S = 256, d = new Uint16Array(S * S * 4), H = THREE.DataUtils.toHalfFloat; let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const a = new Float32Array(S * S); for (let i = 0; i < S * S; i++) a[i] = r();
-  const blur = (src, n) => {
-    let x = src;
-    for (let k = 0; k < n; k++) { const o = new Float32Array(S * S); for (let y = 0; y < S; y++) for (let i = 0; i < S; i++) o[y * S + i] = (x[y * S + i] * 2 + x[y * S + (i + 1) % S] + x[y * S + (i + S - 1) % S] + x[((y + 1) % S) * S + i] + x[((y + S - 1) % S) * S + i]) / 6; x = o; }
-    let lo = 9, hi = -9; for (const v of x) { lo = Math.min(lo, v); hi = Math.max(hi, v); } return x.map((v) => (v - lo) / (hi - lo));
+  const M = S - 1, keep = {}; // one long blur, stopped three times
+  const blur = (n, from) => {
+    let x = keep[from] || a;
+    for (let k = from || 0; k < n; k++) { const o = new Float32Array(S * S); for (let y = 0; y < S; y++) for (let i = 0; i < S; i++) o[y * S + i] = (x[y * S + i] * 2 + x[y * S + (i + 1 & M)] + x[y * S + (i - 1 & M)] + x[(y + 1 & M) * S + i] + x[(y - 1 & M) * S + i]) / 6; x = o; }
+    keep[n] = x; let lo = 9, hi = -9; for (const v of x) { lo = Math.min(lo, v); hi = Math.max(hi, v); } return x.map((v) => (v - lo) / (hi - lo));
   };
-  const b1 = blur(a, 2), b2 = blur(a, 24), b3 = blur(a, 90);
-  for (let i = 0; i < S * S; i++) { d[i * 4] = b1[i] * 255; d[i * 4 + 1] = b2[i] * 255; d[i * 4 + 2] = b3[i] * 255; d[i * 4 + 3] = 255; }
-  fuzz = new THREE.DataTexture(d, S, S); fuzz.wrapS = fuzz.wrapT = THREE.RepeatWrapping; fuzz.magFilter = THREE.LinearFilter; fuzz.minFilter = THREE.LinearMipmapLinearFilter; fuzz.generateMipmaps = true; fuzz.anisotropy = 4; fuzz.needsUpdate = true;
+  const b1 = blur(2, 0), b2 = blur(24, 2), b3 = blur(90, 24);
+  for (let i = 0; i < S * S; i++) { d[i * 4] = H(b1[i]); d[i * 4 + 1] = H(b2[i]); d[i * 4 + 2] = H(b3[i]); d[i * 4 + 3] = 15360; }
+  fuzz = new THREE.DataTexture(d, S, S, THREE.RGBAFormat, THREE.HalfFloatType); fuzz.wrapS = fuzz.wrapT = THREE.RepeatWrapping; fuzz.magFilter = THREE.LinearFilter; fuzz.minFilter = THREE.LinearMipmapLinearFilter; fuzz.generateMipmaps = true; fuzz.anisotropy = 4; fuzz.needsUpdate = true;
   return fuzz;
 }
 
@@ -297,7 +298,7 @@ let hWood, hWire, hGeo;
 function hanger(len) {
   const g = new THREE.Group(), V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
   hWood ||= new THREE.MeshStandardMaterial({ color: '#b98a55', roughness: 0.55 }); hWire ||= new THREE.MeshStandardMaterial({ color: '#c9c6bd', roughness: 0.28, metalness: 1 });
-  if (!hGeo) { hGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-0.206, -0.14, -0.04, 0, 0.04, 0.14, 0.206].map((x) => V(x, -0.026 - Math.abs(x) ** 1.35 * 0.40, 0.012 * Math.cos(x * 7)))), 40, 0.011, 10, false); hGeo.scale(1, 1, 0.8); }
+  if (!hGeo) { hGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-0.2, -0.17, -0.12, -0.04, 0, 0.04, 0.12, 0.17, 0.2].map((x) => V(x, -0.026 - Math.abs(x) * 0.22 - Math.max(0, Math.abs(x) - 0.14) ** 2 * 6.5, 0.012 * Math.cos(x * 7)))), 40, 0.011, 10, false); hGeo.scale(1, 1, 0.8); }
   g.add(new THREE.Mesh(hGeo, hWood));
   const pts = [V(0, -len - 0.012), V(0, -len * 0.5), V(0, -0.055)]; for (let i = 0; i <= 12; i++) { const a = -0.9 + i / 12 * 4.2; pts.push(V(Math.cos(a) * 0.0235, Math.sin(a) * 0.0235)); }
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.0026, 7, false), hWire));
