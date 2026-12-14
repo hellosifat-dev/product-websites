@@ -53,12 +53,32 @@ vec3 sharp(vec3 d){vec2 v=euv(d);return tone(mix(textureLod(eA,v,lod).rgb,textur
 vec3 soft(vec3 d){vec2 v=euv(d);return tone(mix(textureLod(bA,v,0.).rgb,textureLod(bB,v,0.).rgb,mx));}
 float studio(vec3 d){if(d.z<.0)return 0.;vec2 s=d.xy/(d.z+.35);float w=smoothstep(-1.12,-1.06,s.x)*smoothstep(-.52,-.58,s.x)*smoothstep(-.42,-.34,s.y)*smoothstep(1.2,1.1,s.y);w*=smoothstep(.012,.03,abs(s.x+.82))*smoothstep(.015,.035,abs(s.y-.36));float b=smoothstep(.80,.86,s.x)*smoothstep(1.02,.96,s.x)*smoothstep(-.7,-.5,s.y)*smoothstep(.9,.7,s.y);return w+b*.5;}`;
 
+// a slab of stone, drawn once and then only read: shade, height, veins, polish. It repeats without a seam.
+export const STONE = H + `in vec2 u;float h(vec2 p,float n){p=mod(p,n);p=fract(p*vec2(.1234,.3456)+n*.017);p+=dot(p,p+45.32);return fract(p.x*p.y*9.7);}
+float v(vec2 p,float n){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i,n),h(i+vec2(1,0),n),f.x),mix(h(i+vec2(0,1),n),h(i+vec2(1,1),n),f.x),f.y);}
+float fbm(vec2 p,float n){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*v(p*n,n);n*=2.;a*=.5;}return s;}
+float cell(vec2 p,float n,float r){p*=n;vec2 i=floor(p),f=fract(p);float d=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),c=i+g;float a=h(c+3.,n);if(a<r)continue;vec2 q=g+vec2(h(c,n),h(c+7.,n))-f;d=min(d,length(q*vec2(.55+a*.5,1.4))/(.25+.75*h(c+13.,n)));}return d;}
+void main(){vec2 w=vec2(fbm(u,3.),fbm(u+.37,3.))-.5;float lay=fbm(u*vec2(1.,1.)+w*.10,4.),fine=fbm(u+w*.05,32.),big=fbm(u+w*.2,2.);
+ float ve=1.-smoothstep(0.,.035,abs(fbm(u+w*.35,3.)-.5));ve=max(ve*.8,(1.-smoothstep(0.,.016,abs(fbm(u+w*.22+.5,5.)-.47)))*.55)*smoothstep(.35,.6,big);
+ float pit=smoothstep(.34,.12,cell(u+w*.03,26.,.55))+.7*smoothstep(.36,.14,cell(u+w*.02+.21,70.,.45));pit*=smoothstep(.36,.56,fbm(u+.11,5.));float gr=v(u*400.,400.);
+ pit*=.62;float sh=.56+(lay-.5)*.62+(fine-.5)*.30+(gr-.5)*.07-pit*.30;
+ o=vec4(clamp(sh,0.,1.),clamp(.62+(fine-.5)*.26+(gr-.5)*.05-pit*.5-ve*.05,0.,1.),ve,clamp(.30+(lay-.5)*.5+pit*.7+(fine-.5)*.5,0.,1.));}`;
+
 // the view out of the window and the stone sill the bottle stands on
-export const BACK = H + NOISE2 + `in vec2 u;uniform sampler2D bA,bB;uniform float mx,asp,tasp,pan,sill,time;uniform vec4 sh[4];uniform vec3 sc[4],stA,stB;uniform vec2 lift;vec3 tone(vec3 c){float m=max(c.r,max(c.g,c.b));if(m>1.)c=mix(c/m,vec3(1.,.97,.9),clamp((m-1.)*.42,0.,.85));return c;}
+export const BACK = H + NOISE2 + `in vec2 u;uniform sampler2D bA,bB,stn,prof;uniform float mx,asp,tasp,pan,sill,time;uniform vec4 sh[4];uniform vec3 sc[4],stA,stB;uniform vec2 lift;vec3 tone(vec3 c){float m=max(c.r,max(c.g,c.b));if(m>1.)c=mix(c/m,vec3(1.,.97,.9),clamp((m-1.)*.42,0.,.85));return c;}
 void main(){vec2 v=u-.5;if(asp>tasp)v.y*=tasp/asp;else v.x*=asp/tasp;v=v*.86+.5;v.x+=pan;vec3 c=tone(mix(texture(bA,v).rgb,texture(bB,v).rgb,mx));float lf=mix(lift.x,lift.y,mx);vec3 air=mix(stA,stB,mx)*.35+.65;if(lf<0.)c*=1.+lf*smoothstep(.72,.1,u.x)*smoothstep(.05,.3,u.y)*smoothstep(1.05,.6,u.y);lf=max(lf,0.);c=mix(c,air,lf*(.55+.45*smoothstep(.75,.2,u.x))*(1.-.5*dot(c,vec3(.333))));
- if(sill>0.){float e=sill;vec3 st=mix(stA,stB,mx);float y=u.y/e;vec2 m=vec2(v.x,.5+(e-u.y)*.9);vec3 rf=tone(mix(texture(bA,m).rgb,texture(bB,m).rgb,mx));float gr=n2(vec2(u.x*asp*260.,u.y*300.))*.05+fb(vec2(u.x*asp*9.,u.y*30.))*.12;vec3 s=st*(.90+gr)+rf*.16*y;
-  float front=smoothstep(.20,.19,y);s=mix(s,st*(.70+gr),front);s+=.10*smoothstep(.02,.0,abs(y-.195));
-  for(int i=0;i<4;i++){if(sh[i].z<=0.)continue;vec2 q=vec2((u.x-sh[i].x)*asp/sh[i].z,(u.y-sh[i].y)/sh[i].z);float d=length(q*vec2(1.,3.6));s*=1.-.72*exp(-pow(d,1.6)*4.6)*(1.-front*.8);vec2 k=q-vec2(.30,-.10);float cd=length(k*vec2(.9,3.1));float ca=exp(-cd*cd*3.2)*(.55+.9*pow(abs(n2(k*vec2(9.,22.)+time*.25)-.5)*2.,.7));s+=(sc[i]*1.25-.25)*ca*.8*(1.-front*.75);}
+ if(sill>0.){float e=sill;vec3 st=mix(stA,stB,mx);float y=u.y/e;vec2 m=vec2(v.x,.5+(e-u.y)*.9);vec3 rf=tone(mix(texture(bA,m).rgb,texture(bB,m).rgb,mx));
+  // the top lies flat and runs away from us, the front edge is worn round
+  float X=(u.x-.5)*asp,ed=(asp<.8?.03:.2)+.010*(n2(vec2(X*34.,3.))-.5)+.006*(n2(vec2(X*120.,9.))-.5),t=clamp((y-ed)/(1.-ed),0.,1.),d=1./(1.-.52*t);vec2 q=vec2(X*d*.62+pan*.5,(d-1.)*e*2.3),k=vec2(1.5/1024.,0.);
+  vec4 a=texture(stn,q);float bx=a.g-texture(stn,q+k.xy).g,by=a.g-texture(stn,q+k.yx).g;
+  vec3 ton=mix(vec3(1.),vec3(1.10,.98,.84),a.b*.55)*(1.-.10*a.b);vec3 s=st*ton*(.62+.66*a.r)*(.86+.18*t)*clamp(1.+by*1.9+bx*.7,.6,1.4);
+  m+=vec2(bx,by)*.22;rf=tone(mix(texture(bA,m).rgb,texture(bB,m).rgb,mx));s=mix(s,rf,(.10+.42*t*t)*(1.-a.a*.85));
+  float front=smoothstep(ed+.004,ed-.010,y);{vec2 fq=vec2(X*.62+pan*.5,.63+(y-ed)*e*.62);vec4 b=texture(stn,fq);float fy=texture(stn,fq+k.yx).g-b.g;s=mix(s,st*(.34+.62*b.r)*(.52+.36*smoothstep(0.,.2,y))*clamp(1.+fy*3.,.5,1.5)*mix(vec3(1.),vec3(1.08,.98,.86),b.b*.5),front);}
+  s+=(st*.55+rf*.25)*smoothstep(.026,.0,abs(y-ed+.006))*(.35+.65*a.r)*.55;
+  for(int i=0;i<4;i++){if(sh[i].z<=0.)continue;vec2 q=vec2((u.x-sh[i].x)*asp/sh[i].z,(u.y-sh[i].y)/sh[i].z);float d=length(q*vec2(1.,3.6));
+   // its own reflection in the honed stone, then the soft shadow towards us and the dark line where glass meets stone
+   float my=-q.y*1.45;if(my>0.&&my<.9){float w=texture(prof,vec2((my*2.03+.1)/3.2,.5)).r*.325*.96;float so=.012+my*.10;float bm=smoothstep(w+so,w-so,abs(q.x+bx*.10))*exp(-my*4.2)*(1.-a.a*.7)*(1.-front);s=mix(s,sc[i]*.85+rf*.12,bm*.50);}
+   s*=1.-.66*exp(-pow(d,1.6)*2.8)*(1.-front*.8);{vec2 sq=vec2(q.x,min(q.y,0.)*1.5+max(q.y,0.)*5.);s*=1.-.30*exp(-dot(sq,sq)*9.)*(1.-front*.6);}s*=1.-.8*smoothstep(.085,.0,abs(length(q*vec2(1.,3.4))-.185))*step(-.2,q.y)*(1.-front);vec2 k=q-vec2(.30,-.10);float cd=length(k*vec2(.9,3.1));float ca=exp(-cd*cd*3.2)*(.55+.9*pow(abs(n2(k*vec2(9.,22.)+time*.25)-.5)*2.,.7));s+=(sc[i]*1.25-.25)*ca*.55*(1.-front*.75);}
   c=mix(c,s,smoothstep(e+.0015,e-.0015,u.y));}
  c+=(h2(u*911.+time)-.5)*.012;o=vec4(c,1.);}`;
 
@@ -106,8 +126,11 @@ void main(){
  float tm=-dot(P.xz,rd.xz)/max(dot(rd.xz,rd.xz),1e-4);vec3 tq=P+rd*tm;float td=length(tq.xz);if(tm>0.&&tm<T&&tq.y>-1.3){float tb=smoothstep(.036,.030,td);col=mix(col,col*.82+.10,tb*.75);col+=tb*smoothstep(.016,.028,td)*.16;}
  // the glass itself
  col*=mix(.36,1.,smoothstep(.0,.40,c));col+=.10*smoothstep(.16,.05,abs(c-.20))*(.4+lite*.6);
- vec3 rr=rot*reflect(r0,n);col=mix(col,soft(rr),clamp(fr*.85,0.,1.));col+=studio(rr)*(.34+.5*fr)*vec3(1.,.985,.96);col+=studio(rot*reflect(rd,-n2))*.13*(.5+lite*.5);
- if(print>0.){vec2 lv=vec2(atan(P.x,P.z)/1.5+.5,(P.y+1.14)/.86);if(P.z>0.&&lv.x>0.&&lv.x<1.&&lv.y>0.&&lv.y<1.)col=mix(col,vec3(1.,.99,.96),texture(label,lv).r*print*.94);}
+ vec3 rr=rot*reflect(r0,n);col=mix(col,soft(rr),clamp(fr*.85,0.,1.));// the photographer keeps the window's shine off the lettering; the enamel is raised and throws a soft shadow into the glass
+ vec2 lv=vec2(atan(P.x,P.z)/1.5+.5,(P.y+1.14)/.86);float lm=P.z>0.?print*smoothstep(.04,.2,lv.x)*smoothstep(.96,.8,lv.x)*smoothstep(-.02,.1,lv.y)*smoothstep(1.06,.92,lv.y):0.;
+ col+=studio(rr)*(.34+.5*fr)*vec3(1.,.985,.96)*(1.-.93*lm);col+=studio(rot*reflect(rd,-n2))*.13*(.5+lite*.5)*(1.-.8*lm);
+ if(lm>0.){vec2 c2=clamp(lv,.002,.998);float big=smoothstep(.22,.34,lv.y);col*=1.-print*mix(.42*min(1.,textureLod(label,c2,5.).r*2.4),.60*min(1.,textureLod(label,c2+vec2(-.006,.010),3.2).r*1.5+textureLod(label,c2,5.).r*.9),big);}
+ if(print>0.&&P.z>0.&&lv.x>0.&&lv.x<1.&&lv.y>0.&&lv.y<1.){float k=texture(label,lv).r,up=k-texture(label,lv+vec2(-.003,.006)).r;col=mix(col,vec3(.97,.955,.93)*(.93+.10*clamp(n.y+.4,0.,1.)+.16*up),k*print*.97);}
  o=vec4(col,1.);}`;
 
 export const METAL = H + ENV + `in vec3 P,N,W;uniform vec3 cam,tint;uniform mat3 rot;void main(){vec3 r0=normalize(P-cam),n=normalize(N);vec3 r=rot*reflect(r0,n);float c=clamp(-dot(r0,n),0.,1.);vec3 e=soft(r);float l=dot(e,vec3(.33));vec3 col=mix(vec3(l),e,.55)*tint*(.45+.65*smoothstep(-.9,.8,r.y));col+=studio(r)*.75*mix(tint,vec3(1.),.5);col*=.55+.45*smoothstep(0.,.35,c);col+=tint*.06;col*=.94+.06*sin(P.y*190.)*step(abs(P.y-1.43),.07);o=vec4(col,1.);}`;

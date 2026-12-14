@@ -1,6 +1,6 @@
 // The one renderer. A page hands it a list of views each frame (a rectangle, a landscape, some bottles, maybe a spray).
 import * as THREE from '../../vendor/three.min.js';
-import { QUAD, LAND, BLUR, BACK, SOLIDV, GLASS, METAL, MISTV, MISTF } from './shaders.js';
+import { QUAD, LAND, BLUR, STONE, BACK, SOLIDV, GLASS, METAL, MISTV, MISTF } from './shaders.js';
 import { SCENTS } from '../data.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), U = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }]));
@@ -29,10 +29,10 @@ function noiseTexture(n = 48) {
   const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t;
 }
 function labelTexture(lines, small) {
-  const c = document.createElement('canvas'); c.width = 700; c.height = 400; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 700, 400); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  const c = document.createElement('canvas'); c.width = 1400; c.height = 800; const x = c.getContext('2d'); x.scale(2, 2); x.fillStyle = '#000'; x.fillRect(0, 0, 700, 400); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   const one = lines.length < 2; let px = one ? 130 : 138; x.font = `600 ${px}px "Grenze Gotisch"`; const wide = Math.max(...lines.map(l => x.measureText(l).width)); if (wide > 560) { px *= 560 / wide; x.font = `600 ${px}px "Grenze Gotisch"`; }
   lines.forEach((l, i) => x.fillText(l, 350, (one ? 220 : 150) + i * px * 0.86)); x.font = '500 31px "Alegreya Sans"'; x.fillText(small, 350, 356);
-  x.fillRect(250, 305, 200, 2.5); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  x.fillRect(250, 305, 200, 2.5); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
 }
 
 // what one bottle is doing right now
@@ -56,7 +56,7 @@ export class Stage {
     this.cam = new THREE.PerspectiveCamera(FOV, 1, 1, 30); this.cam.position.z = DIST; this.flat = new THREE.Camera();
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs = new THREE.Scene(); this.qs.add(this.quad);
     const V3 = () => new THREE.Vector3(), seg = mobile ? 72 : 120, env = { eA: null, eB: null, bA: null, bB: null, mx: 0, lod: 1 };
-    this.back = raw(QUAD, BACK, { bA: null, bB: null, mx: 0, asp: 1, tasp: 1.6, pan: 0, sill: 0, time: 0, sh: [0, 1, 2, 3].map(() => new THREE.Vector4()), sc: [0, 1, 2, 3].map(V3), stA: V3(), stB: V3(), lift: new THREE.Vector2() }, { depthTest: false, depthWrite: false });
+    this.back = raw(QUAD, BACK, { stn: null, prof: profileTexture(), bA: null, bB: null, mx: 0, asp: 1, tasp: 1.6, pan: 0, sill: 0, time: 0, sh: [0, 1, 2, 3].map(() => new THREE.Vector4()), sc: [0, 1, 2, 3].map(V3), stA: V3(), stB: V3(), lift: new THREE.Vector2() }, { depthTest: false, depthWrite: false });
     this.glass = raw(SOLIDV, GLASS, { ...env, cam: V3(), rot: new THREE.Matrix3(), prof: profileTexture(), label: null, nz: noiseTexture(), time: 0, level: 0, cloud: 0, print: 0, thick: 1, steps: mobile ? 14 : 30, w: new THREE.Vector4(), surf: V3(), lite: V3(), deep: V3(), glow: V3(), pr: V3() });
     this.metal = raw(SOLIDV, METAL, { ...env, cam: V3(), rot: new THREE.Matrix3(), tint: new THREE.Vector3(1.0, 0.86, 0.62) });
     const g = this.group = new THREE.Group(); this.body = new THREE.Mesh(lathe(OUT, mobile ? 70 : 110, seg), this.glass);
@@ -70,8 +70,13 @@ export class Stage {
   }
   async ready(first = 0) {
     await Promise.all([document.fonts.load('600 80px "Grenze Gotisch"'), document.fonts.load('500 30px "Alegreya Sans"')]).catch(() => {});
-    this.env(first); this.body.material.uniforms.label.value = this.label(['Aludel'], '');
+    this.slab(); this.env(first); this.body.material.uniforms.label.value = this.label(['Aludel'], '');
     if (this.r.compileAsync) await this.r.compileAsync(this.gs, this.cam).catch(() => {});
+  }
+  // the slab is drawn once, then read like any picture
+  slab() {
+    const n = this.mobile ? 512 : 1024, t = new THREE.WebGLRenderTarget(n, n, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 });
+    this.r.setPixelRatio(1); const m = raw(QUAD, STONE, {}, { depthTest: false }); this.pass(m, t); m.dispose(); this.r.setPixelRatio(this.dpr); this.r.setSize(this.W, this.H, false); this.back.uniforms.stn.value = t.texture;
   }
   resize(w = innerWidth, h = innerHeight) { this.W = w; this.H = h; this.dpr = Math.min(devicePixelRatio || 1, this.mobile ? 1.5 : 1.75) * this.q; this.r.setPixelRatio(this.dpr); this.r.setSize(w, h, false); }
   pass(mat, target) { const r = this.r, q = this.quad; q.material = mat; r.setRenderTarget(target); r.setScissorTest(false); if (target) r.setViewport(0, 0, target.width, target.height); r.render(this.qs, this.flat); r.setRenderTarget(null); }
