@@ -8,6 +8,7 @@ A fizzy drink that asks you, politely, not to shake the can.
 
 ## About
 
+- The can is modelled down to the rolled seam and the ring pull. Its ink sits under varnish, and cold drops gather on it and run.
 - One 3D can stays for the whole home page. Shake it by dragging, by button or with a real phone, watch the pressure dial, and open it: the page fizzes over into the next flavour.
 - Nine ingredients with faces escape and have to be put back. The rhubarb refuses, the ginger clings, the blackcurrant runs away from the pointer.
 - Roll the can to print its facts, write a name on it, then step on it.
