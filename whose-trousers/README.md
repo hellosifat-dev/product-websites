@@ -47,3 +47,5 @@ Any static server works. Opening the files directly does not, because the script
 MIT. The shop, its people and their trousers are made up. Fonts: Londrina Solid and Karla, both SIL Open Font License.
 
 Made by [Sifat Ahmed](https://sifat.codes/).
+
+Textures from [Poly Haven](https://polyhaven.com) (CC0): cotton jersey, wool bouclé, rough linen and brown leather for the weave of the clothes; oak veneer for the floorboards; concrete for the stone; asphalt for the road. Style photos on the home page from [Unsplash](https://unsplash.com) (Unsplash License), by Matas Katinas, Jamie Fenn, Daniel Adesina and Praise Judah. They show how people wear this sort of thing; they are not the shop's clothes, and the people in them do not endorse it.
