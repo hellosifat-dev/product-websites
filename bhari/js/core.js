@@ -1,5 +1,5 @@
 // Shared by every page: menu, bag, toast, small helpers.
-import { GOODS, DYES, SIZES, ZONES, WALLS, money, goodById } from './data.js';
+import { GOODS, DYES, SIZES, ZONES, WALLS, WORN, money, goodById } from './data.js';
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, isPhone = matchMedia('(max-width: 700px)').matches, isReel = new URLSearchParams(location.search).has('reel');
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -60,8 +60,10 @@ export function inkPicker(root, inks, cur, fn) { const box = $('div', root), n =
 export const fail = (input, msg) => { const e = document.getElementById(input.id + '-e'); if (e) e.textContent = msg || ''; input.setAttribute('aria-invalid', msg ? 'true' : 'false'); return !msg; };
 export const phoneOk = (v) => /^(?:\+?\d[\d\s-]{8,16})$/.test(v.trim());
 $$('form').forEach((f) => { f.addEventListener('submit', (e) => e.preventDefault()); f.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') fail(e.target, ''); }); });
-export const card = (g) => `<li data-id="${g.id}" style="--wall:${WALLS[g.id]}"><a href="product.html?id=${g.id}"><span class="pic"><img src="img/${g.id}.jpg" alt="${esc(g.name)} hanging on a line" width="560" height="660" loading="lazy"></span><span class="card-t"><b>${esc(g.name)}</b><span>${money(g.price)}</span></span><span class="card-s">${g.gsm} g/m², in ${g.dyes.length} dyes</span></a></li>`;
-export { GOODS, DYES, SIZES, ZONES, WALLS, money, goodById };
+// a style photo pinned to the corner of the card: somebody else, wearing something like it
+const worn = (id) => { const w = WORN[id]?.[0]; return w ? `<span class="pinned"><img src="img/worn/${w.n}-s.webp" alt="Style photo by ${esc(w.by)}: ${esc(w.what)}" width="300" height="400" loading="lazy" style="object-position:${w.pos}"><small>Style photo, ${esc(w.by)}</small></span>` : ''; };
+export const card = (g) => `<li data-id="${g.id}" style="--wall:${WALLS[g.id]}"><a href="product.html?id=${g.id}"><span class="pic"><img src="img/${g.id}.jpg" alt="${esc(g.name)} hanging on a line" width="560" height="660" loading="lazy">${worn(g.id)}</span><span class="card-t"><b>${esc(g.name)}</b><span>${money(g.price)}</span></span><span class="card-s">${g.gsm} g/m², in ${g.dyes.length} dyes</span></a></li>`;
+export { GOODS, DYES, SIZES, ZONES, WALLS, WORN, money, goodById };
 
 /* the footer line: little pegged squares that swing when you pass */
 const fl = $('[data-footline]'); if (fl) { const cs = Object.values(DYES).map((d) => d.hex); fl.innerHTML = '<svg viewBox="0 0 1600 60" preserveAspectRatio="none"><path d="M0 8Q800 84 1600 8" vector-effect="non-scaling-stroke"/></svg>' + cs.map((c, i) => { const t = (i + 0.5) / cs.length; return `<i style="--c:${c};left:${t * 100}%;top:${8 + 4 * 38 * t * (1 - t)}px"></i>`; }).join('');

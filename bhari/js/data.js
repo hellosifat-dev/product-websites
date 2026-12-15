@@ -61,3 +61,14 @@ export const REVIEWS = [
 ];
 
 export const WALLS = { 'bhari-500': '#94cbb0', 'load-shedding': '#e0a13a', 'rickshaw-zip': '#8fb9d8', 'roof-jacket': '#c8563f', 'goli-bomber': '#e3a3ab', 'storm-shell': '#8094a3', 'jam-crew': '#5c8f86', 'tee-260': '#bcaede' };
+
+/* style photos: other people's clothes on real streets, to show how a heavy hoodie sits. Not our garments. Unsplash License. */
+const W = {
+  '01': { by: 'Michael Moloney', what: 'someone walking past a concrete wall in a dark green hoodie, hood up', at: 'https://unsplash.com/photos/4vTHnY5VnR8', pos: '42% 50%' },
+  '02': { by: 'Sebastian Pociecha', what: 'a man in a green hoodie and cap leaning on a white brick wall', at: 'https://unsplash.com/photos/D86EPYMO6iE', pos: '50% 40%' },
+  '03': { by: 'Max Titov', what: 'a woman in a loose grey hoodie in a narrow street', at: 'https://unsplash.com/photos/IyBoulaZsNA', pos: '50% 45%' },
+  '04': { by: '@swltni', what: 'a man in a yellow hoodie sitting on a brick wall', at: 'https://unsplash.com/photos/X-0Dym22PgM', pos: '40% 35%' },
+  '05': { by: 'Conor Samuel', what: 'someone with the hood up walking down a lit passage at night', at: 'https://unsplash.com/photos/fDFh5TJNKJA', pos: '55% 60%' },
+  '10': { by: 'Egor Litvinov', what: 'a woman in a long yellow rain shell by a river', at: 'https://unsplash.com/photos/4rfr_e7iGb0', pos: '62% 45%' },
+};
+export const WORN = Object.fromEntries(Object.entries({ 'bhari-500': ['04', '02'], 'load-shedding': ['05'], 'rickshaw-zip': ['01'], 'storm-shell': ['10'], 'jam-crew': ['03'] }).map(([id, l]) => [id, l.map((n) => ({ n, ...W[n] }))]));

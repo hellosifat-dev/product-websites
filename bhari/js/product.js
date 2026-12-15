@@ -1,5 +1,5 @@
 // Product page: one garment, its dyes, sizes, weather and numbers.
-import { $, $$, reduced, isPhone, isReel, canGL, dyePicker, sizePicker, addToBag, fail, card, WALLS, GOODS, DYES, SIZES, money, goodById, esc } from './core.js';
+import { $, $$, reduced, isPhone, isReel, canGL, dyePicker, sizePicker, addToBag, fail, card, WALLS, GOODS, DYES, SIZES, money, goodById, esc, WORN } from './core.js';
 import { fontsReady } from './art.js';
 const q = new URLSearchParams(location.search), g = goodById(q.get('id')); let size = g.stock.L ? 'L' : 'M', dye = g.dyes.includes(q.get('dye')) ? q.get('dye') : g.dyes[0], st = null;
 const stage = $('#stage'), img = $('#p-img'); stage.style.setProperty('--wall', WALLS[g.id]); document.title = `${g.name} | Bhari`; $('meta[name="description"]').content = g.short; $('link[rel="canonical"]').href += `?id=${g.id}`;
@@ -13,6 +13,7 @@ const max = 520, bars = [['This one', g.gsm, 1], ['A usual hoodie', 280], ['A us
 dyePicker($('#p-dyes'), g.dyes, dye, (d) => { dye = d; st?.dye(d); link(); }); sizePicker($('#p-sizes'), g.stock, size, (s) => { size = s; st?.size(SIZES.find((x) => x.id === s).scale); stock(); weigh(); }); stock(); weigh();
 const link = () => { history.replaceState(null, '', `?id=${g.id}${dye !== g.dyes[0] ? `&dye=${dye}` : ''}`); const own = $('#p-own'), can = ['bhari-500', 'jam-crew', 'tee-260'].includes(g.id); own.hidden = !can; own.href = `print.html?g=${g.id}&d=${dye}`; }; if (!isReel) link();
 $('form[data-form="buy"]').addEventListener('submit', () => { addToBag({ id: g.id, dye, size }); if (st && !reduced) { st.g.push(0, -6, 0.5, 0); st.g.vr += 1.4; } });
+{ const l = WORN[g.id]; if (l) { const box = $('#p-worn'); if (g.id === 'storm-shell') $('p', box).textContent = 'A style photo of someone else in a long rain shell, so you can see how it falls. It is not our shell.'; $('.worn-row', box).innerHTML = l.map((w) => `<figure><img src="img/worn/${w.n}.webp" alt="${esc(w.what)}" width="900" height="1200" loading="lazy" style="object-position:${w.pos}"><figcaption>Style photo by <a href="${w.at}" rel="noopener" target="_blank">${esc(w.by)}</a> on Unsplash</figcaption></figure>`).join(''); box.hidden = false; } }
 const at = GOODS.indexOf(g); $('#p-next').innerHTML = [1, 2, 3, 4].map((i) => card(GOODS[(at + i) % GOODS.length])).join('');
 const flip = $('#p-flip'), say = () => { flip.textContent = st.back ? 'Show the front' : 'Show the back'; }; flip.addEventListener('click', () => { st.turn(!st.back); say(); }); $('#p-gust').addEventListener('click', () => st.gust()); $('#p-sun').addEventListener('input', (e) => st.day(e.target.value / 100));
 if (canGL()) { const [{ createStage }] = await Promise.all([import('./stage.js'), fontsReady()]); try {

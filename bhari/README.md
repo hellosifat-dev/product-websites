@@ -24,3 +24,8 @@ Open http://localhost:3000. It has no build step; three.js is bundled in `vendor
 All demos: https://sifat.codes/#websites · Instagram: [@sifat.ahmed_](https://www.instagram.com/sifat.ahmed_/) · hello@sifat.email
 
 Built by [Sifat Ahmed](https://sifat.codes), full-stack developer.
+
+## Style photos
+
+The shop cards and product pages show a few style photos of other people in heavy hoodies and a rain shell, from [Unsplash](https://unsplash.com/license) (Unsplash License). They are not Bhari garments and are labelled as style photos. They are in `img/worn/`.
+Michael Moloney, Sebastian Pociecha, Max Titov, @swltni, Conor Samuel and Egor Litvinov: thank you.

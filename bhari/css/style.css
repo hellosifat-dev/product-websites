@@ -161,3 +161,11 @@ html:active-view-transition-type(back)::view-transition-old(root) { animation: p
 .home::before { content: ""; position: fixed; inset: 0; height: 100lvh; background: #94cbb0 url(../img/wall.jpg) center/cover; z-index: 0; } .home main, .home .head, .home .menu { position: relative; } .home .head, .home .menu { position: fixed; } .home[data-at]:not([data-at="0"])::before { background-image: none; }
 @media (max-width: 700px) { .home::before { background-image: url(../img/wall-m.jpg); } }
 .home main .roof { pointer-events: auto; }
+/* style photos: a print taped to the corner of a card, and a strip of them under the product */
+.rail .pinned { position: absolute; right: 7%; bottom: 5%; width: 27%; padding: 5px 5px 0; background: #f6f1e4; box-shadow: 0 1px 1px #0003, 0 6px 14px -6px #0006; transform: rotate(3deg); pointer-events: none; } .rail .pinned::before { content: ""; position: absolute; left: 30%; top: -7px; width: 40%; height: 14px; background: #efe6c9cc; transform: rotate(-4deg); }
+.rail .pinned img { display: block; width: 100%; height: auto; aspect-ratio: 3/4; object-fit: cover; transform: none; } .rail .pinned small { display: block; padding: 3px 0 4px; font-size: .62rem; line-height: 1.15; color: #3a3a34; }
+.rail.small .pinned small { display: none; }
+.worn { padding: 80px var(--gut) 90px; background: #e9e3d4; color: var(--ink); } .worn h2 { font-size: clamp(1.8rem, 3vw, 3rem); } .worn > p { max-width: 38rem; margin: 10px 0 30px; }
+.worn-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 380px)); gap: 28px; } .worn figure { margin: 0; background: #fbf8f0; padding: 10px 10px 0; box-shadow: 0 1px 1px #0002, 0 14px 30px -18px #0007; } .worn figure:nth-child(odd) { transform: rotate(-1deg); } .worn figure:nth-child(even) { transform: rotate(1.2deg); }
+.worn img { display: block; width: 100%; height: auto; aspect-ratio: 3/4; object-fit: cover; } .worn figcaption { padding: 9px 2px 11px; font-size: .9rem; }
+@media (max-width: 700px) { .worn { padding: 56px 18px 64px; } .worn-row { grid-template-columns: 1fr 1fr; gap: 14px; } .worn figure { padding: 6px 6px 0; } .worn figcaption { font-size: .78rem; } .rail .pinned { width: 32%; } .rail .pinned small { font-size: .55rem; } }
