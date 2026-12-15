@@ -2,7 +2,8 @@
 import { INK } from './data.js';
 import { MAIN, LIMB } from './cut.js';
 const W = 1024, H = 512;
-const ink = (a) => `rgba(51,16,31,${a})`;
+// stitching and shadow, not outline: a dark brown laid thinly over the cloth so it takes the cloth's colour
+const ink = (a) => `rgba(28,18,12,${(a * 0.42).toFixed(3)})`;
 export function print(piece, way) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), c = piece.ways[way].c;
   const area = ([a, b]) => (w, h, fn) => { g.save(); g.beginPath(); g.rect((a - 0.012) * W, 0, (b - a + 0.024) * W, H); g.clip(); g.translate(a * W, 0); g.scale(((b - a) * W) / w, H / h); g.lineJoin = 'round'; g.lineCap = 'round'; fn(g); g.restore(); };
@@ -24,6 +25,6 @@ export function print(piece, way) {
 // the long johns everybody wears underneath
 export function printJohns([a, b]) {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g = cv.getContext('2d'); g.fillStyle = a; g.fillRect(0, 0, 512, 256); g.fillStyle = b; for (let y = 6; y < 256; y += 17) g.fillRect(0, y, 496, 6.5);
-  const x = ((MAIN[0] + MAIN[1]) / 2) * 512; g.fillStyle = a; g.fillRect(x - 9, 0, 18, 150); g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(x - 9, -4, 18, 154); for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x, 18 + i * 29, 4.2, 0, 7); g.fillStyle = '#fff'; g.fill(); g.stroke(); }
+  const x = ((MAIN[0] + MAIN[1]) / 2) * 512; g.fillStyle = a; g.fillRect(x - 9, 0, 18, 150); g.strokeStyle = 'rgba(28,18,12,.35)'; g.lineWidth = 1.2; g.strokeRect(x - 9, -4, 18, 154); for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x, 18 + i * 29, 4.2, 0, 7); g.fillStyle = '#fff'; g.fill(); g.stroke(); }
   g.fillStyle = '#fff'; g.fillRect(496, 0, 16, 256); return cv;
 }

@@ -3,6 +3,7 @@ import { $, $$, SLOTS, money, person, piece, esc, setWho, who, reduced, small, l
 import { outfitPrice } from './data.js';
 import { THREE, view, lights, canGL, go } from './stage.js';
 import { makePerson } from './person.js';
+import { room as photo, stair as close, ashlar } from './rooms.js';
 const I = '#33101f', st = `stroke="${I}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`, R = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${st}/>`, L = (d, f = 'none') => `<path d="${d}" fill="${f}" ${st}/>`, C = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${st}/>`;
 const win = (x, y, c) => R(x, y, 84, 104, '#fff6ea') + R(x + 8, y + 8, 68, 88, c) + L(`M${x + 8} ${y + 52}h68`);
 const room = (wall, stripe, floor) => `<rect width="420" height="320" fill="${wall}"/>` + (stripe ? Array.from({ length: 11 }, (_, i) => `<rect x="${i * 40}" width="18" height="260" fill="${stripe}"/>`).join('') : '') + R(-4, 252, 428, 14, '#fff6ea') + R(-4, 266, 428, 60, floor);
@@ -34,10 +35,20 @@ flats.addEventListener('click', (e) => { const b = e.target.closest('.flat'); if
 if (canGL()) {
   const cv = $('.wall canvas'), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 30), boxes = {}; cam.position.set(0, 0, 12); lights(scene, { size: 5, at: [0, 0, 0] }); let pt = [0, 0], U = 1;
   for (const id of order) { const a = cast[id] = makePerson(id); a.strike('quiet').snap(); scene.add(a.group); }
+  // each flat becomes a photograph of the real room, taken once at the size it is shown
+  const shoot = async () => { for (const b of document.querySelectorAll('.flat')) { const k = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(b.clientWidth * k), h = Math.round(b.clientHeight * k); if (!w || !h || (b.shot && Math.abs(b.shot - w) / w < 0.2)) continue; b.shot = w; const u = await photo(b.dataset.id, w, h); if (!u) return; let i = b.querySelector('img.ph'); if (!i) { i = new Image(); i.className = 'ph'; i.alt = ''; b.prepend(i); } i.src = u; b.classList.add('real'); await new Promise((r) => setTimeout(r, 30)); }
+    for (const [f, b] of [...document.querySelectorAll('.stair')].entries()) { const k = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(b.clientWidth * k), h = Math.round(b.clientHeight * k); if (!w || !h || (b.shot && Math.abs(b.shot - w) / w < 0.2)) continue; b.shot = w; const u = await close(f === 2, w, h); if (!u) return; let i = b.querySelector('img.ph'); if (!i) { i = new Image(); i.className = 'ph'; i.alt = ''; b.prepend(i); } i.src = u; b.classList.add('real'); } };
+  document.querySelector('.wall').style.borderImage = `url(${ashlar()}) 40 round`; document.querySelector('.tenement').classList.add('real');
+  setTimeout(shoot, 60); let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(shoot, 400); });
   addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); pt = [e.clientX - r.left, e.clientY - r.top]; }, { passive: true });
   view(cv, { scene, camera: cam, live: true, px: small ? 1.3 : 1.7, resize(v) {
     const r = cv.getBoundingClientRect(), f = $$('.flat').map((b) => [b.dataset.id, b.getBoundingClientRect()]), fh = f[0][1].height; U = (fh * (small ? 0.68 : 0.76)) / 1.98; cam.right = v.cw / 2 / U; cam.left = -cam.right; cam.top = v.ch / 2 / U; cam.bottom = -cam.top; cam.updateProjectionMatrix();
     for (const [id, b] of f) { const x = b.left + b.width * 0.52 - r.left, y = b.bottom - r.top - fh * 0.06; boxes[id] = [x, y]; cast[id].group.position.set((x - v.cw / 2) / U, (v.ch / 2 - y) / U, 0); }
   }, tick(t, dt) { for (const id of order) { const a = cast[id], b = boxes[id], me = id === cur; a.look(me ? (pt[0] - b[0]) / 260 : Math.sin(t * 0.3 + b[0]) * 0.8, me ? -(pt[1] - b[1] + a.b.headY * U) / 260 : 0); a.update(t, dt); } } }); go();
+} else {
+  // no 3D: the same rooms, kept as photographs, with each neighbour standing in theirs
+  for (const b of document.querySelectorAll(".flat")) { const i = new Image(); i.className = "ph"; i.alt = ""; i.src = `img/r-${b.dataset.id}.webp`; const m = new Image(); m.className = "nogl-person"; m.alt = ""; m.src = `img/p-${b.dataset.id}.webp`; m.style.cssText = "height:72%;bottom:4%"; b.prepend(i); b.append(m); b.classList.add("real"); }
+  [...document.querySelectorAll(".stair")].forEach((b, f) => { const i = new Image(); i.className = "ph"; i.alt = ""; i.src = `img/s-${f === 2 ? 1 : 0}.webp`; b.prepend(i); b.classList.add("real"); });
+  document.querySelector(".wall").style.borderImage = `url(${ashlar()}) 40 round`; document.querySelector(".tenement").classList.add("real");
 }
 knock(who(), true);

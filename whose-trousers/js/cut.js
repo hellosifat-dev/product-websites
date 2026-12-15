@@ -113,13 +113,16 @@ const openRound = (y, cz, rx, rz, gap, th, n, f) => {
 const foldFlat = (r, dy) => { const n = r.length, out = Math.round(n * 0.56), ins = n - out; return r.map((q, k) => { const t = k < out ? k / (out - 1) : 1 - (k - out + 0.35) / (ins - 0.3), a = r[clamp(Math.round(t * (out - 1)), 0, out - 1)], i = r[clamp(Math.round(out - 0.35 + (1 - t) * (ins - 0.3)), out, n - 1)]; return a.clone().lerp(i, 0.5).add(V(0, dy)); }); };
 const across = (a, d, side, t, r, n, f) => Array.from({ length: n }, (_, k) => { const u = k / n, g = u * TAU, m = f ? f(u) : 1; return a.clone().addScaledVector(d, t).addScaledVector(side, -Math.sin(g) * r * m).add(V(0, 0, -Math.cos(g) * r * m)); });
 
+// real clothes hang closer than drawn ones: whatever a garment adds over the bare limb is cut back to about three fifths
+const ARM = [[0, 1], [0.5, 0.98], [1, 0.82], [1.4, 0.86], [2, 0.62]], LEG = [[0, 1], [0.6, 0.9], [1, 0.68], [1.4, 0.74], [2, 0.48]];
+const slim = (r, j) => (r > j ? j + (r - j) * 0.6 : r);
 function sleeve(S, b, s, o) {     // o.r: stops of [t, radius]; t: 0 shoulder, 1 elbow, 2 wrist
   const k = s > 0 ? 'L' : 'R', a = b.joint['a' + k], d = b['dir' + k], side = V(Math.cos(LEAN), s * Math.sin(LEAN)), end = o.to ?? 2, M = o.m || 24, R = [], T = [], VT = [];
   const L = (t) => (t <= 1 ? t * b.al : b.al + (t - 1) * b.fl), bump = (t) => 1 + (o.crease ?? 0.05) * (Math.exp(-(((t - 1) / 0.16) ** 2)) * Math.sin(t * 46) + Math.exp(-(((t - end + 0.22) / 0.2) ** 2)) * Math.sin(t * 40) * 1.2);
   const put = (y, r, t, vt, f) => { R.push(across(a, d, side, y, r, NL, f)); T.push(t); VT.push(vt); };
   put(-0.15 * b.al, 0.004, 0, 1);
-  for (let i = 0; i <= M; i++) { const t = mix(-0.14, end, i / M), [r] = stops(o.r, Math.max(0, t)), q = (t < 0.1 ? Math.sqrt(1 - ((0.1 - t) / 0.4) ** 2) : 1) * mix(o.drop ?? 0.94, 1, ss(0, 0.4, t)); put(t < 0 ? t * b.al : L(t), r * q * bump(t), Math.max(0, t), 1 - i / M); }
-  const [r] = stops(o.r, end); if (o.hem !== false) { put(L(end) - 0.002, r - 0.012, end, 0); put(L(end) - 0.04, (r - 0.014) * 0.96, end, 0); } else put(L(end) + 0.004, 0.003, end, 0);
+  for (let i = 0; i <= M; i++) { const t = mix(-0.14, end, i / M), r = slim(stops(o.r, Math.max(0, t))[0], b.armR * stops(ARM, Math.max(0, t))[0]), q = (t < 0.1 ? Math.sqrt(1 - ((0.1 - t) / 0.4) ** 2) : 1) * mix(o.drop ?? 0.94, 1, ss(0, 0.4, t)); put(t < 0 ? t * b.al : L(t), r * q * bump(t), Math.max(0, t), 1 - i / M); }
+  const r = slim(stops(o.r, end)[0], b.armR * stops(ARM, end)[0]); if (o.hem !== false) { put(L(end) - 0.002, r - 0.012, end, 0); put(L(end) - 0.04, (r - 0.014) * 0.96, end, 0); } else put(L(end) + 0.004, 0.003, end, 0);
   S.loft(R, { u: LIMB, vt: VT, mir: s < 0, t: T, w: wArm(k), col: o.col, hang: o.sq ? (p, t) => -o.sq * ss(end, end - 0.25, t) : null });
   if (o.cuff) { const [len, gr, col] = o.cuff, C = [], e = r + gr; for (const [y, q] of [[-len - 0.004, e - 0.016], [-len, e], [-len * 0.5, e * 1.015], [0, e], [0.004, e - 0.014], [-len * 0.5, e - 0.016]]) C.push(across(a, d, side, L(end) + y, q, NL, o.ribs ? (u) => 1 + 0.02 * Math.sin(u * TAU * 9) : null)); S.loft(C, { col, t: C.map(() => end), w: wArm(k), hang: o.sq && end < 1 ? () => -0.03 : null }); }
 }
@@ -127,8 +130,8 @@ function leg(S, b, s, o) {        // o.r: stops of [t, radius]; t: 0 hip, 1 knee
   const k = s > 0 ? 'L' : 'R', a = b.joint['l' + k], kn = b.joint['s' + k], an = b.joint['t' + k], end = o.to ?? 2, M = o.m || 24, R = [], T = [], VT = [], n = NL + 4, P = (t) => (t <= 1 ? a.clone().lerp(kn, t) : kn.clone().lerp(an, t - 1));
   const bump = (t) => 1 + (o.crease ?? 0.045) * (Math.exp(-(((t - 1) / 0.12) ** 2)) * Math.sin(t * 60) + (o.stack ?? 0.6) * Math.exp(-(((t - end + 0.14) / 0.14) ** 2)) * Math.sin(t * 54) * 1.6);
   const put = (t, r, vt) => { const c = P(t); R.push(round(c.x + s * (o.out || 0) * ss(0, 1.4, t), c.y, c.z, r, r * (o.flat || 1.06), n, (u) => bump(t) * (o.f ? o.f(s < 0 ? 1 - u : u, t) : 1))); T.push(Math.max(0, t)); VT.push(vt); };
-  put(-0.12, 0.012, 1); for (let i = 0; i <= M; i++) { const t = mix(-0.06, end, i / M), [r] = stops(o.r, Math.max(0, t)); put(t, r * (t < 0.06 ? Math.sqrt(1 - ((0.06 - t) / 0.16) ** 2) : 1), 1 - i / M); }
-  const [r] = stops(o.r, end); if (o.hem !== false) { put(end - 0.001, r - 0.014, 0); put(end - 0.08, r - 0.018, 0); } else put(end + 0.02, 0.005, 0);
+  put(-0.12, 0.012, 1); for (let i = 0; i <= M; i++) { const t = mix(-0.06, end, i / M), r = slim(stops(o.r, Math.max(0, t))[0], b.legR * stops(LEG, Math.max(0, t))[0]); put(t, r * (t < 0.06 ? Math.sqrt(1 - ((0.06 - t) / 0.16) ** 2) : 1), 1 - i / M); }
+  const r = slim(stops(o.r, end)[0], b.legR * stops(LEG, end)[0]); if (o.hem !== false) { put(end - 0.001, r - 0.014, 0); put(end - 0.08, r - 0.018, 0); } else put(end + 0.02, 0.005, 0);
   const hang = o.sq ? (p, t) => -o.sq * ss(0.05, 0.5, t) : null; S.loft(R, { u: LIMB, vt: VT, mir: s < 0, t: T, w: wLeg(k), hang, col: o.col });
   if (o.cuff) { const [len, gr, col] = o.cuff, c = P(end), e = r + gr, C = []; for (const [y, q] of [[len + 0.004, e - 0.018], [len, e], [len * 0.5, e * 1.01], [0, e], [-0.003, e - 0.016], [len * 0.5, e - 0.02]]) C.push(round(c.x + s * (o.out || 0), c.y + y, c.z, q, q * (o.flat || 1.06), n)); S.loft(C, { ...(col ? { col } : { map: (u) => [mix(LIMB[0], LIMB[1], s < 0 ? 1 - u : u), 0.05] }), t: C.map(() => end), w: wLeg(k), hang }); }
 }
@@ -162,13 +165,25 @@ function collar(S, b, kind, col, e = 0) {
 }
 
 /* ---------- skin, hair and a set of long johns ---------- */
+const lowHead = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 760px)').matches;
+// the bones under a face: sockets, brow, cheekbones, mouth and chin, pressed into the front of the head (units of the head radius)
+const G2 = (x, y, sx, sy) => Math.exp(-((x / sx) ** 2) - ((y / sy) ** 2));
+export const mouthY = (p) => -0.52 + (p.face.my || 0);
+export function sculpt(q, h, p) {
+  const X = q.x / h, Y = q.y / h, ax = Math.abs(X), front = ss(0.05, 0.55, q.z / h), my = mouthY(p);
+  let D = -0.085 * G2(ax - 0.33, Y - 0.05, 0.15, 0.11) + 0.035 * G2(ax - 0.3, Y - 0.25, 0.26, 0.07) + 0.03 * G2(ax - 0.45, Y + 0.17, 0.16, 0.14) + 0.03 * G2(X, Y - 0.08, 0.07, 0.15)
+    + 0.055 * G2(X, Y - my, 0.27, 0.14) - 0.012 * G2(X, Y - my, 0.22, 0.012) - 0.02 * G2(X, Y - my + 0.2, 0.2, 0.04) + 0.042 * G2(X, Y - my + 0.36, 0.17, 0.1) - 0.016 * G2(ax - 0.45, Y + 0.45, 0.14, 0.12);
+  q.z += D * h * front; q.x += Math.sign(X) * h * (0.02 * G2(ax - 0.45, Y + 0.17, 0.16, 0.14) - 0.035 * G2(ax - 0.7, Y - 0.35, 0.15, 0.2)) * front;
+}
+// where the skin of the face is, seen from the front, before the features are pressed in
+export function faceZ(p, X, Y) { const yy = Y / 1.14, jaw = p.jaw ?? 0.78, k = yy < 0 ? (-yy) ** 1.6 : 0, rx = 0.78 * mix(1, jaw, k) * (1 + (yy < 0 ? 0.1 * Math.sin(-yy * Math.PI) * (p.cheek ?? 0.6) : 0)); return Math.sqrt(Math.max(0.01, 1 - yy * yy - (X / rx) ** 2)) * 0.98 * mix(1, 0.86, k) + 0.1 * k - (yy > 0 ? 0.06 * yy : 0); }
 export function skinGeo(b, p) {
   const S = new Sew(), sk = p.skin, h = b.hr, hy = b.headY + h * 1.06, hw = only('head');
   S.loft([0, 0.4, 1, 1.5].map((t) => round(0, mix(b.neckY - 0.03, b.headY + 0.03, t / 1.2), 0.002 + t * 0.004, b.neck * (1 + 0.12 * (1 - t) ** 2), b.neck * (1 + 0.1 * (1 - t) ** 2), 20)), { col: sk, w: (q) => { const k = ss(b.neckY, b.headY + 0.02, q.y); return [[B.neck, 1 - k], [B.head, k]]; } });
   const jaw = p.jaw ?? 0.78;
-  S.ball(V(0, hy, 0.006), [h * 0.86, h * 1.14, h * 0.94], { col: sk, w: hw, rings: 20, segs: 28, bend: (q, y) => { if (y < 0) { const k = (-y) ** 1.6; q.x *= mix(1, jaw, k) * (1 + 0.1 * Math.sin(-y * Math.PI) * (p.cheek ?? 0.6)); q.z = q.z * mix(1, 0.86, k) + h * 0.1 * k; q.y *= p.chin ?? 1; } else q.z -= h * 0.06 * y; } });
-  if (p.style !== 'scarf') for (const s of [1, -1]) S.ball(V(s * h * 0.87, hy - h * 0.06, -h * 0.04), [h * 0.1, h * 0.22, h * 0.15], { col: sk, w: hw, rot: new THREE.Euler(0, -s * 0.35, s * 0.12) });
-  const [nw, nl, no] = p.nose; S.ball(V(0, hy - h * 0.16, h * 0.9), [h * nw, h * nl, h * no], { col: sk, w: hw, rings: 10, segs: 14, bend: (q, y) => { const k = (1 - y) / 2; q.x *= mix(0.55, 1.2, k); q.z = q.z * mix(0.5, 1.15, k) + h * 0.05 * k; } });
+  S.ball(V(0, hy, 0.006), [h * 0.78, h * 1.14, h * 0.98], { col: sk, w: hw, rings: lowHead ? 30 : 44, segs: lowHead ? 40 : 60, bend: (q, y) => { if (y < 0) { const k = (-y) ** 1.6; q.x *= mix(1, jaw, k) * (1 + 0.1 * Math.sin(-y * Math.PI) * (p.cheek ?? 0.6)); q.z = q.z * mix(1, 0.86, k) + h * 0.1 * k; q.y *= p.chin ?? 1; } else q.z -= h * 0.06 * y; sculpt(q, h, p); } });
+  if (p.style !== 'scarf') for (const s of [1, -1]) S.ball(V(s * h * 0.8, hy - h * 0.08, -h * 0.06), [h * 0.07, h * 0.27, h * 0.16], { col: sk, w: hw, rings: 12, segs: 16, rot: new THREE.Euler(0, -s * 0.45, s * 0.1), bend: (q, y, t) => { q.z *= 1 - 0.3 * Math.max(0, y); q.x -= s * h * 0.03 * Math.max(0, Math.cos(t)) * (1 - y * y); } });
+  const [nw, nl, no] = p.nose; S.ball(V(0, hy - h * 0.2, h * 0.86), [h * nw * 0.82, h * nl * 1.05, h * no * 0.9], { col: sk, w: hw, rings: 18, segs: 22, bend: (q, y, t) => { const k = (1 - y) / 2; q.x *= mix(0.42, 1.25, k ** 1.6); q.z = q.z * mix(0.45, 1.1, k) + h * 0.06 * k; const nost = k > 0.7 ? Math.max(0, -Math.cos(t)) : 0; q.x *= 1 + 0.18 * ss(0.7, 0.95, k) * Math.abs(Math.sin(t)); q.y -= h * 0.02 * nost * ss(0.8, 1, k); } });
   for (const s of [1, -1]) hand(S, b, s, sk); return S.geo();
 }
 function hand(S, b, s, col) {
@@ -227,7 +242,7 @@ export const KIND = {
     if (o.collar) collar(S, b, o.collar, o.collarCol(c));
   },
   coat(S, b, o, c) {
-    const e = o.ease ?? 0.04, y0 = o.len(b), R = [], VT = [], M = 26, n = 56, y1 = b.neckY - 0.006, out = Math.round(n * 0.56), fl = o.flare ?? 0.12, hang = (p) => ss(b.hip + 0.05, b.hip - 0.55, p.y) * (o.hang ?? 0.8);
+    const e = (o.ease ?? 0.04) * 0.75, y0 = o.len(b), R = [], VT = [], M = 26, n = 56, y1 = b.neckY - 0.006, out = Math.round(n * 0.56), fl = o.flare ?? 0.12, hang = (p) => ss(b.hip + 0.05, b.hip - 0.55, p.y) * (o.hang ?? 0.8);
     b.coatE = e; b.lapelY = mix(b.waist, b.chestY, o.lapel ?? 0.2); b.lapelA = o.lapelA; b.lapelW = o.lapelW;
     for (let i = 0; i <= M; i++) { const t = i / M, y = mix(y0, y1, 1 - (1 - t) ** 1.2), [rx, rz, cz] = b.tor(Math.max(y, b.hip - 0.02)), d = Math.max(0, b.hip - y), q = e * mix(0.36, 1, ss(b.neckY - 0.01, b.sh, y)) + d * fl - (o.belt ? 0.02 * Math.exp(-(((y - b.waist) / 0.05) ** 2)) : 0), [g] = stops(o.gap, (y - y0) / (y1 - y0)), dn = ss(0.02, 0.2, d), fx = Math.max(0, b.lx + Math.sqrt(b.legR * 0.1) * 1.32 - rx - q) * dn, fz = Math.max(0, Math.sqrt(b.legR * 0.1) * 1.45 - rz - q) * dn, puff = o.quilt ? 1 + 0.045 * Math.abs(Math.sin(t * Math.PI * o.quilt)) : 1; R.push(openRound(y, cz, (rx + q + fx) * puff, (rz + q + fz) * puff, g, 0.012, n, (u) => 1 + d * 0.1 * Math.sin(u * TAU * 5 + 1) * ss(0, 0.2, d))); VT.push(t); }
     R.unshift(foldFlat(R[0], -0.004)); VT.unshift(0); R.push(foldFlat(R.at(-1), 0.003)); VT.push(1);
