@@ -165,3 +165,19 @@ h1:focus { outline: 0; }
 .nogl .walk .card, .nogl .walk .dots { display: none; }
 /* the people get a layer of their own, so the papered wall behind them is painted once, not every frame */
 .night#night canvas, .mixup canvas, .walk canvas { will-change: transform; }
+
+/* seen round here: four style photos, pinned up */
+.look { position: relative; background: #f4efe4; padding: 112px var(--pad) 96px; border-top: var(--line); overflow: hidden; }
+.look .txt { max-width: 40em; }
+.look h2 { font-size: clamp(44px, 5vw, 84px); }
+.look .txt p { margin: 18px 0 0; max-width: 31em; }
+.looks { list-style: none; margin: 44px 0 0; padding: 0 0 24px; overflow: visible; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2.2vw, 34px); }
+.looks li:nth-child(1) { rotate: -1.6deg; } .looks li:nth-child(2) { rotate: 1.1deg; translate: 0 22px; } .looks li:nth-child(3) { rotate: -0.7deg; } .looks li:nth-child(4) { rotate: 1.8deg; translate: 0 14px; }
+.looks figure { margin: 0; background: #fffdf7; padding: 10px 10px 0; box-shadow: 0 1px 1px rgb(51 16 31 / 0.2), 0 10px 22px rgb(51 16 31 / 0.18); }
+.looks img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.looks figcaption { font-size: 14px; padding: 9px 2px 11px; color: #5d3a49; }
+@media (max-width: 760px) {
+  .look { padding: 72px 0 64px; } .look .txt { padding: 0 var(--pad); }
+  .looks { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; padding: 6px var(--pad) 26px; margin-top: 28px; scrollbar-width: none; }
+  .looks li { flex: 0 0 72%; scroll-snap-align: center; }
+}

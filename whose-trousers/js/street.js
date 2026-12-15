@@ -8,7 +8,12 @@ function grain(n, R, lo = 0.4, hi = 1) {
   const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), d = g.createImageData(n, n);
   for (let i = 0; i < n * n; i++) { const v = (lo + (hi - lo) * R()) * 255; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; } g.putImageData(d, 0, 0); return c;
 }
+// photographed surfaces (Poly Haven, CC0): stone grain for the ashlar and the flags, a real road
+const pic = (n) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = new URL(`../img/tex/${n}.webp`, import.meta.url).href; });
+const TEX = {}; export const texReady = Promise.all(['stone', 'asphalt'].map(async (n) => (TEX[n] = await pic(n))));
+const grit = (g, x, y, w, h, a = 0.5, mode = 'overlay') => { if (!TEX.stone) return; g.save(); g.globalCompositeOperation = mode; g.globalAlpha = a; g.fillStyle = g.createPattern(TEX.stone, 'repeat'); g.fillRect(x, y, w, h); g.restore(); };
 export async function street(k = 1) {
+  await texReady;
   const W = 3000, H = 640, c = document.createElement('canvas'), q = Math.min(k < 1 ? 1 : 1.36, (devicePixelRatio || 1) * k + 0.25); c.width = W * q; c.height = H * q; const g = c.getContext('2d'), R = rnd(77); g.scale(q, q);
   const lin = (x0, y0, x1, y1, stops) => { const l = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([t, s]) => l.addColorStop(t, s)); return l; };
   const rect = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
@@ -44,6 +49,7 @@ export async function street(k = 1) {
     rect(x, y, w, h, rgb(s));
     for (let yy = y; yy < y + h; ) { const ch = 17 + Rb() * 5; let xx = x - Rb() * 60; while (xx < x + w) { const bw = 46 + Rb() * 54, t = 0.9 + Rb() * 0.18; rect(Math.max(x, xx), yy, Math.min(bw, x + w - Math.max(x, xx)), ch, rgb(s, t)); xx += bw; rect(xx - 1, yy, 1.2, ch, 'rgba(50,26,16,.32)'); }
       rect(x, yy + ch - 1.2, w, 1.2, 'rgba(50,26,16,.34)'); rect(x, yy + ch, w, 0.8, 'rgba(255,236,214,.16)'); yy += ch; }
+    grit(g, x, y, w, h, 0.55);
   };
   for (let b = 0; b < 6; b++) {
     await new Promise((r) => setTimeout(r, 0));      // one building per task, so the page keeps moving while the street is painted
@@ -117,12 +123,14 @@ export function pavement() {
   g.fillStyle = '#6d6a6c'; g.fillRect(0, kerb, 1024, 0.22 * ph); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, kerb, 1024, 4); for (let x = 0; x < 1024; x += 0.9 * ph) g.fillRect(x, kerb, 2, 0.22 * ph);
   g.fillStyle = '#3e3d40'; g.fillRect(0, kerb + 0.22 * ph, 1024, 1024);
   const n = grain(256, R, 0.25, 0.8); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.5; g.fillStyle = g.createPattern(n, 'repeat'); g.fillRect(0, 0, 1024, 1024);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; grit(g, 0, 0, 1024, kerb, 0.6);
   g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.25; for (let i = 0; i < 40; i++) { const r = g.createRadialGradient(R() * 1024, R() * kerb, 0, 0, 0, 0); void r; g.fillStyle = 'rgba(120,110,100,.5)'; g.beginPath(); g.ellipse(R() * 1024, R() * kerb, 20 + R() * 60, 8 + R() * 30, 0, 0, 7); g.fill(); }
   return c;
 }
 // the road: worn asphalt with its stones showing, and the double yellow line along the kerb
 export function asphalt() {
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), R = rnd(23); g.fillStyle = '#3a3a3d'; g.fillRect(0, 0, 512, 512);
+  if (TEX.asphalt) { g.drawImage(TEX.asphalt, 0, 0, 512, 512); return c; }
   for (let i = 0; i < 9000; i++) { const v = 40 + R() * 70; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(R() * 512, R() * 512, 1 + R() * 2.5, 1 + R() * 2); }
   g.globalAlpha = 0.18; for (let i = 0; i < 30; i++) { g.fillStyle = R() > 0.5 ? '#000' : '#888'; g.beginPath(); g.ellipse(R() * 512, R() * 512, 30 + R() * 80, 10 + R() * 40, R() * 3, 0, 7); g.fill(); }
   return c;

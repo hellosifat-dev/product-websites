@@ -2,6 +2,9 @@
 // A room is 3.4 m wide, 2.6 m high and 2.6 m deep; the open front is at z = 0.
 import { THREE, bake } from './stage.js';
 import { studio } from './real.js';
+// photographed surfaces (Poly Haven, CC0), loaded once: oak for the boards
+const pic = (n) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = new URL(`../img/tex/${n}.webp`, import.meta.url).href; });
+let OAK = null; const oakReady = pic('oak').then((i) => { if (!i) return; const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.translate(512, 0); g.rotate(Math.PI / 2); g.drawImage(i, 0, 0, 512, 512); OAK = c; });
 const W = 3.4, H = 2.6, D = 2.6, rnd = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 const canvas = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; };
 const tex = (c, rx = 1, ry = 1) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -19,7 +22,8 @@ function paper(base, stripe, seed) {
 // floorboards: 14 cm wide, each a different piece of pine, with the grain running along them
 function boards(base, seed) {
   return canvas(512, 512, (g, w, h) => { const R = rnd(seed), [r, gg, b] = [1, 3, 5].map((i) => parseInt(base.slice(i, i + 2), 16));
-    for (let y = 0; y < h; y += 32) { for (let x = -R() * 300; x < w; ) { const l = 200 + R() * 260, t = 0.82 + R() * 0.3; g.fillStyle = `rgb(${r * t | 0},${gg * t | 0},${b * t | 0})`; g.fillRect(x, y, l, 31); g.strokeStyle = 'rgba(60,30,10,.18)'; g.lineWidth = 1;
+    for (let y = 0; y < h; y += 32) { for (let x = -R() * 300; x < w; ) { const l = 200 + R() * 260, t = 0.82 + R() * 0.3; g.fillStyle = `rgb(${r * t | 0},${gg * t | 0},${b * t | 0})`; g.fillRect(x, y, l, 31);
+      if (OAK) { g.save(); g.globalCompositeOperation = 'luminosity'; g.globalAlpha = 0.85; g.drawImage(OAK, R() * 200, R() * 480, Math.min(l, 312), 31, x, y, l, 31); g.restore(); g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.5; g.fillStyle = `rgb(${r * t | 0},${gg * t | 0},${b * t | 0})`; g.fillRect(x, y, l, 31); g.restore(); } g.strokeStyle = 'rgba(60,30,10,.18)'; g.lineWidth = 1;
       for (let k = 0; k < 6; k++) { g.beginPath(); const yy = y + 3 + R() * 26; g.moveTo(x, yy); g.bezierCurveTo(x + l * 0.3, yy + (R() - 0.5) * 6, x + l * 0.7, yy + (R() - 0.5) * 6, x + l, yy + (R() - 0.5) * 4); g.stroke(); }
       g.fillStyle = 'rgba(30,14,4,.55)'; g.fillRect(x + l - 1, y, 1.5, 31); x += l; } g.fillStyle = 'rgba(30,14,4,.6)'; g.fillRect(0, y + 31, w, 1.5); }
     grain(g, w, h, R, 10); });
@@ -133,7 +137,7 @@ const LOOK = {
 const cache = new Map();
 // a photograph of one room at w by h pixels; the camera stands just in front of the missing wall
 export async function room(id, w, h, R) {
-  R0 = R; const key = `${id}:${w}x${h}`; if (cache.has(key)) return cache.get(key);
+  R0 = R; const key = `${id}:${w}x${h}`; if (cache.has(key)) return cache.get(key); await oakReady;
   const o = LOOK[id], scene = new THREE.Scene(); light(scene, o); const s = shell({ ...o, floor: tex(o.floor(), id === 'morag' || id === 'tomek' ? 3 : 2.2, id === 'morag' || id === 'tomek' ? 2.4 : 1.7), seed: id.length * 7 }); scene.add(s); ROOMS[id](s);
   // the open front fills the picture: the sides or the ceiling are cropped, never the floor
   const a = w / h, cam = new THREE.PerspectiveCamera(46, a, 0.05, 30), half = Math.min(H / 2, W / 2 / a), fit = half / Math.tan((23 * Math.PI) / 180); cam.position.set(0, half, fit); cam.lookAt(0, half, -10);

@@ -85,22 +85,30 @@ export function fabricOf(piece) {
   if (/leather|suede|patent/.test(t)) return 'leather';
   if (/wax|oilskin|ripstop|nylon|shell|parka/.test(t)) return /nylon|ripstop|parka|shell/.test(t) ? 'nylon' : 'waxed';
   if (/straw|raffia/.test(t)) return 'straw';
+  if (/linen|canvas|chino|twill|denim|jean|cord/.test(t)) return 'linen';
   if (/wool|knit|jumper|beanie|roll-neck|tweed|felt|beret|lambswool|mohair|merino|moquette|towel/.test(t)) return 'wool';
   return 'cotton';
 }
+// the weave itself: the relief of a photographed cloth (Poly Haven, CC0), one per family, shared by every piece
+const WEAVE = { cotton: ['jersey', 1, 9], wool: ['boucle', 1.6, 7], linen: ['linen', 1.2, 8], waxed: ['linen', 0.5, 8], nylon: ['linen', 0.3, 10], leather: ['leather', 0.8, 6], straw: ['linen', 1.4, 5], rubber: ['jersey', 0, 9] };
+const weaves = {};
+function weave(name) { if (!weaves[name]) { const t = new THREE.TextureLoader().load(new URL(`../img/weave/${name}.webp`, import.meta.url).href); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; weaves[name] = t; } return weaves[name]; }
 export function cloth(u, map, normalMap, kind = 'cotton') {
   const f = FABRIC[kind] || FABRIC.cotton;
   const m = plain(strip({ map: map || null, vertexColors: true, roughness: f.roughness, metalness: 0, sheen: f.sheen, sheenRoughness: f.sheenRoughness ?? 0.5, sheenColor: new THREE.Color(0.55, 0.55, 0.55), sheenColorMap: map || null, clearcoat: f.clearcoat || 0, clearcoatRoughness: f.clearcoatRoughness || 0, normalMap: normalMap || null, envMapIntensity: 0.6 }));
   if (normalMap) m.normalScale.set(1.1, 1.1);
   return chain(m, (s) => {
-    withPos(s); s.uniforms.uKnit = { value: f.knit }; s.uniforms.uNap = { value: f.nap }; s.fragmentShader = 'uniform float uKnit,uNap;\n' + s.fragmentShader;
+    const [wn, wa, wk] = WEAVE[kind] || WEAVE.cotton;
+    withPos(s); s.uniforms.uKnit = { value: f.knit * 0.4 }; s.uniforms.uNap = { value: f.nap }; s.uniforms.uWeave = { value: weave(wn) }; s.uniforms.uWv = { value: new THREE.Vector2(wa * 0.00055, wk) };
+    s.fragmentShader = 'uniform float uKnit,uNap;uniform sampler2D uWeave;uniform vec2 uWv;\n' + s.fragmentShader;
     s.fragmentShader = s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
       // dye is never quite even, and a little dust collects in the folds
       diffuseColor.rgb*=.95+fb(vP*24.)*.1;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       // creases that hang with the weight of the cloth, then the nap of the weave
-      float cr=fb(vec3(vP.x*26.,vP.y*5.,vP.z*26.));normal=bumpN(normal,-vViewPosition,cr*.0045+vn(vP*vec3(700.,700.,700.))*uKnit+vn(vP*2600.)*uNap);`);
+      float cr=fb(vec3(vP.x*26.,vP.y*5.,vP.z*26.));float wv=mix(texture2D(uWeave,vP.xy*uWv.y).r,texture2D(uWeave,vP.zy*uWv.y).r,smoothstep(.3,.7,abs(normal.x)));
+      normal=bumpN(normal,-vViewPosition,cr*.0045+vn(vP*vec3(700.,700.,700.))*uKnit+vn(vP*2600.)*uNap+(wv-.5)*uWv.x);`);
   });
 }
 

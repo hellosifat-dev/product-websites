@@ -4,7 +4,7 @@ import { outfitPrice } from './data.js';
 import { THREE, view, lights, canGL, go, disc, phone, send } from './stage.js';
 import { makePerson, stride, loose } from './person.js';
 import { mix, clamp } from './cut.js';
-import { pavement, asphalt } from './street.js';
+import { pavement, asphalt, texReady } from './street.js';
 import { close } from './scenery.js';
 
 const TAU = Math.PI * 2, damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt)), pointer = { x: 0, y: 0 };
@@ -117,6 +117,7 @@ function walk() {
   const tx = (c, rx, ry, flip = true) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = flip; t.repeat.set(rx, ry); return t; }, DH = 80, HW = 75;
   const flat = (w, d, mat, z, y = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; m.position.set(0, y, z); m.receiveShadow = true; scene.add(m); return m; };
   const pv = tx(pavement(), 10, 1, false), as = tx(asphalt(), 40, 26);
+  texReady.then(() => { pv.image = pavement(); pv.needsUpdate = true; as.image = asphalt(); as.needsUpdate = true; });
   flat(36, 4.8, new THREE.MeshStandardMaterial({ map: pv, roughness: 0.92 }), 0.6); flat(160, DH, new THREE.MeshStandardMaterial({ map: as, roughness: 0.85 }), -1.8 - DH / 2, -0.004);
   for (const z of [-1.97, -2.12]) flat(160, 0.08, new THREE.MeshStandardMaterial({ color: '#d7a522', roughness: 0.75 }), z, 0.001);
   const back = (w, h, z, y0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false, fog: false })); m.position.set(0, y0 + h / 2, z); m.renderOrder = -1; scene.add(m); return m; };
