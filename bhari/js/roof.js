@@ -3,13 +3,13 @@ import * as THREE from '../vendor/three.min.js';
 import { Garment, noiseTexture } from './cloth.js';
 import { GOODS, DYES } from './data.js';
 import { art, chest, words, wallWord } from './art.js';
-import { furnish, streetEnv, palmGeometry, houseCrow } from './things.js';
+import { Bin, furnish, streetEnv, palmGeometry, houseCrow } from './things.js';
 
 const { lerp, clamp, smoothstep } = THREE.MathUtils;
 const ROPE = 1.95, V = (x, y, z) => new THREE.Vector3(x, y, z);
 // where the main hoodie stands at each stop
 let STOP = [0, 0, 9, 16, 22.55, 30, 49];
-const SLOT = 1.5;
+let SLOT = 1.5;
 
 /* ---------- walls ---------- */
 const WALL_FRAG = `
@@ -54,8 +54,8 @@ export function wallMat({ color, under = '#c9beae', brick = 0, word = null, word
 }
 
 const rest = () => new Promise((r) => setTimeout(r, 0)); // let the page breathe between two pieces of work
-export async function createRoof(canvas, { phone = false, reduced = false, on = {} } = {}) {
-  STOP[4] = phone ? 22.55 : 23.3; const shellX = phone ? 23.9 : 24.62;
+export async function createRoof(canvas, { phone = false, reduced = false, fonts = null, on = {} } = {}) {
+  STOP[4] = phone ? 22.83 : 23.3; const shellX = phone ? 23.62 : 24.62; SLOT = phone ? 1.15 : 1.5;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.debug.checkShaderErrors = false; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
@@ -68,6 +68,22 @@ export async function createRoof(canvas, { phone = false, reduced = false, on = 
   scene.add(hemi, lamp, lamp.target);
 
   await rest(); noiseTexture(); await rest();
+  // shaders are sent off early and all together, so they compile while the rest of the roof is built
+  const known = new Set(), kick = (o) => { if (known.has(o.material)) return o.material.userData.ok; known.add(o.material); return (o.material.userData.ok = renderer.compileAsync(o, cam, scene).catch(() => 0)); };
+  /* clothes */
+  const ORDER = ['storm-shell', 'goli-bomber', 'tee-260', 'bhari-500', 'roof-jacket', 'load-shedding', 'jam-crew', 'rickshaw-zip'];
+  const items = []; [3, 2, 4, 1, 5, 0, 6, 7].forEach((i) => { const id = ORDER[i];
+    const d = GOODS.find((g) => g.id === id), main = id === 'bhari-500', dye = DYES[d.dyes[id === 'jam-crew' ? 2 : 0]].hex; // the sweat hangs in mustard, next to black
+    const g = new Garment({ cut: d.cut, body: dye, sleeve: d.sleeve, trim: d.trim, cord: d.cord, lining: d.sleeve || (d.cut.shell ? '#cfc7b2' : dye), gsm: d.gsm });
+    scene.add(g.group); const gap = phone ? 0.86 : 0.93; const home = (i - 3) * gap;
+    items[i] = { id, d, g, main, home, x: home, v: 0, i, vis: true, drop: 0 };
+  });
+  // a speck of cloth per garment stands in until the real mesh has arrived
+  const speck = new THREE.PlaneGeometry(0.01, 0.01); { const n = speck.attributes.position.count; speck.setAttribute('aPat', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); speck.setAttribute('aMeta', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); }
+  const dummies = items.map((it) => { const m = new THREE.Mesh(speck, it.g.mat); m.customDepthMaterial = it.g.depth; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.position.set(0, 1, 0); return m; }), soon = (it) => Math.abs(it.home) < (phone ? 1.4 : 3.2);
+  items.forEach((it, i) => { if (soon(it)) kick(dummies[i]); }); kick(new THREE.Mesh(speck, wallMat({ color: '#8fc7ab' }))); await rest();
+  const env = streetEnv(renderer); await rest(); await fonts; // the words on the walls need their lettering
+
   /* walls */
   const heroWord = phone ? wallWord(['BHA', 'RI'], { w: 1024, h: 1024 }) : wallWord(['BHARI'], { w: 2048, h: 900 });
   const W = [
@@ -78,17 +94,21 @@ export async function createRoof(canvas, { phone = false, reduced = false, on = 
     { x: 35.4, w: 16.6, z: -1.0, o: { color: '#d7868f', under: '#e7cfc0' } },
     { x: 49, w: 10.6, z: -1.1, o: { color: '#3f6f97', under: '#7d93a3', word: wallWord(['ভারী'], { w: 1536, h: 1100, bn: true }), wordColor: '#f3ead6', rect: phone ? [49, 2.35, 1.8, 1.2] : [49, 1.5, 3.5, 2.0] } },
   ];
-  for (const s of W) { s.m = wallMat(s.o); const p = mesh(new THREE.PlaneGeometry(s.w, 9), s.m, s.x, 1.5, s.z, false); scene.add(p); s.u = s.m.userData.u; }
-  const env = streetEnv(renderer), iron = mat('#4a5054', 0.46, 0.85, { envMap: env }), pipeM = mat('#b9b4a6', 0.5, 0.1), rustM = mat('#6b4c3c', 0.66, 0.5, { envMap: env }), woodM = mat('#9c7444', 0.7), darkM = mat('#26292b', 0.5);
+  for (const s of W) { s.m = wallMat(s.o); const p = mesh(new THREE.PlaneGeometry(s.w, 9), s.m, s.x, 1.5, s.z, false); scene.add(p); s.u = s.m.userData.u; if (!s.x) kick(p); }
+  const iron = mat('#4a5054', 0.46, 0.85, { envMap: env }), pipeM = mat('#b9b4a6', 0.5, 0.1), rustM = mat('#6b4c3c', 0.66, 0.5, { envMap: env }), woodM = mat('#9c7444', 0.7), darkM = mat('#26292b', 0.5);
   const posts = []; for (let i = 0; i < W.length - 1; i++) { const e = W[i].x + W[i].w / 2; const g = new THREE.Group(); g.add(box(0.34, 9, 0.5, wallMat({ color: W[i].o.color, under: '#b9b0a0' }), e, 1.5, -0.95)); const pipe = mesh(new THREE.CylinderGeometry(0.05, 0.05, 9, 12), i % 2 ? rustM : pipeM, e + 0.32, 1.5, -0.86); g.add(pipe); for (const y of [0.2, 1.7, 3.2]) g.add(mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.07, 12), i % 2 ? rustM : pipeM, e + 0.32, y, -0.86)); scene.add(g); posts.push(e); }
-  await rest(); await furnish({ scene, phone, env, rest }); await rest();
   // meter box, cables
   { const g = new THREE.Group(); g.add(box(0.36, 0.5, 0.14, mat('#5f6e6a', 0.6, 0.3), 3.05, 1.5, -0.9), box(0.2, 0.14, 0.02, mat('#d9e4dc', 0.2), 3.05, 1.6, -0.82)); scene.add(g);
     const cable = (x0, y0, x1, y1, z, sag, r = 0.009) => { const c = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return V(lerp(x0, x1, t), lerp(y0, y1, t) - 4 * sag * t * (1 - t), z + Math.sin(i * 2.1 + x0) * 0.02); })); scene.add(mesh(new THREE.TubeGeometry(c, 40, r, 5), darkM)); };
     cable(-5.3, 2.78, 5.3, 2.62, -0.62, 0.2); cable(-5.3, 2.84, 5.3, 2.74, -0.55, 0.34); cable(-5.3, 2.66, 3.05, 1.74, -0.8, 0.12, 0.012); cable(5.3, 2.8, 27.1, 2.9, -0.6, 0.5); cable(27.1, 2.9, 43.7, 2.75, -0.5, 0.4); cable(27.1, 2.7, 43.7, 2.95, -0.62, 0.55); }
   // windows for the evening
   const pane = mat('#ffd79a', 0.4, 0, { emissive: '#ffb45a', emissiveIntensity: 0 });
-  const window_ = (x, y, z, col) => { const g = new THREE.Group(), f = mat(col, 0.6); g.add(mesh(new THREE.PlaneGeometry(0.8, 1.1), pane, 0, 0, 0.005, false)); for (const s of [-1, 1]) { g.add(box(0.05, 1.2, 0.08, f, s * 0.425, 0, 0.03)); const sh = new THREE.Group(); sh.position.set(s * 0.45, 0, 0.06); sh.rotation.y = s * -0.5; sh.add(box(0.42, 1.14, 0.03, f, s * 0.22, 0, 0)); for (let i = 0; i < 11; i++) { const l = box(0.34, 0.05, 0.012, f, s * 0.22, -0.48 + i * 0.096, 0.022); l.rotation.x = 0.5; sh.add(l); } g.add(sh); } for (const s of [-1, 1]) g.add(box(0.9, 0.05, 0.1, f, 0, s * 0.575, 0.03)); g.add(box(1.05, 0.06, 0.2, f, 0, -0.63, 0.06)); for (let i = 1; i < 7; i++) g.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.1, 6), iron, -0.4 + i * 0.114, 0, 0.04)); for (let i = 0; i < 4; i++) { const b = mesh(new THREE.TorusGeometry(0.1, 0.007, 5, 20), iron, -0.28 + (i % 2) * 0.56 * 1, i < 2 ? 0.28 : -0.28, 0.045); g.add(b); } g.position.set(x, y, z); scene.add(g); return g; };
+  const shutterM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), B3 = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const window_ = (x, y, z, col) => { // each window is three meshes: the lit glass, the painted wood with every slat, and the iron
+    const g = new THREE.Group(), f = new Bin(), r = new Bin(); g.add(mesh(new THREE.PlaneGeometry(0.8, 1.1), pane, 0, 0, 0.005, false));
+    for (const s of [-1, 1]) { const c = Math.cos(-0.5 * s), n = Math.sin(-0.5 * s), leaf = (w, h, d, a, b, e, rx = 0) => f.add(B3(w, h, d), col, new THREE.Matrix4().makeRotationY(-0.5 * s).setPosition(s * 0.45 + a * c + e * n, b, 0.06 - a * n + e * c).multiply(new THREE.Matrix4().makeRotationX(rx)), 0.10); f.at(B3(0.05, 1.2, 0.08), col, s * 0.425, 0, 0.03); leaf(0.42, 1.14, 0.03, s * 0.22, 0, 0); for (let i = 0; i < 11; i++) leaf(0.34, 0.05, 0.012, s * 0.22, -0.48 + i * 0.096, 0.022, 0.5); f.at(B3(0.9, 0.05, 0.1), col, 0, s * 0.575, 0.03); }
+    f.at(B3(1.05, 0.06, 0.2), col, 0, -0.63, 0.06); for (let i = 1; i < 7; i++) r.at(new THREE.CylinderGeometry(0.008, 0.008, 1.1, 6), '#4a5054', -0.4 + i * 0.114, 0, 0.04); for (let i = 0; i < 4; i++) r.at(new THREE.TorusGeometry(0.1, 0.007, 5, 20), '#4a5054', -0.28 + (i % 2) * 0.56, i < 2 ? 0.28 : -0.28, 0.045);
+    g.add(f.mesh(shutterM), r.mesh(shutterM)); g.position.set(x, y, z); scene.add(g); return g; };
   const windows = [window_(32.1, 1.75, -0.98, '#1f5d56'), window_(36.6, 1.75, -0.98, '#1f5d56'), window_(41.1, 1.75, -0.98, '#1f5d56')];
   // a palm out of frame, only its shadow comes in
   const palm = new THREE.Group(); { const g = palmGeometry(); const m = new THREE.Mesh(g, mat('#234', 1, 0, { side: THREE.DoubleSide })); m.castShadow = true; palm.add(m); scene.add(palm); }
@@ -100,17 +120,10 @@ export async function createRoof(canvas, { phone = false, reduced = false, on = 
   const rope = new THREE.Mesh(ropeG, new THREE.MeshStandardMaterial({ map: rt, roughness: 0.9 })); rope.castShadow = true; rope.frustumCulled = false; scene.add(rope);
 
   await rest();
-  /* clothes */
-  const ORDER = ['storm-shell', 'goli-bomber', 'tee-260', 'bhari-500', 'roof-jacket', 'load-shedding', 'jam-crew', 'rickshaw-zip'];
-  const items = []; [3, 2, 4, 1, 5, 0, 6, 7].forEach((i) => { const id = ORDER[i];
-    const d = GOODS.find((g) => g.id === id), main = id === 'bhari-500', dye = DYES[d.dyes[id === 'jam-crew' ? 2 : 0]].hex; // the sweat hangs in mustard, next to black
-    const g = new Garment({ cut: d.cut, body: dye, sleeve: d.sleeve, trim: d.trim, cord: d.cord, lining: d.sleeve || (d.cut.shell ? '#cfc7b2' : dye), gsm: d.gsm });
-    scene.add(g.group); const gap = phone ? 0.86 : 0.93; const home = (i - 3) * gap;
-    items[i] = { id, d, g, main, home, x: home, v: 0, i, vis: true, drop: 0 };
-  });
+  await furnish({ scene, phone, env, rest }); await rest();
   const main = items[3], shell = items[0]; const late = ORDER.filter((x) => x !== 'bhari-500' && x !== 'storm-shell');
   items.forEach((it) => { it.eve = it.main ? 30 : it === shell ? 30 + SLOT : 30 + SLOT * (2 + late.indexOf(it.id)); });
-  function dress() { for (const it of items) { const ink = it.d.glow ? '#c8f59a' : it.d.dyes[0] === 'bone' || ['mustard', 'khaki', 'sky'].includes(it.d.dyes[0]) ? '#15181a' : '#f4eedd'; if (it === main) it.g.print({ front: chest('bhari'), back: words(state.text, state.face), ink: '#f4eedd', rectF: [0.112, -0.205, 0.13, 0.065] }); else it.g.print({ front: it.d.cut.zip || it.d.cut.placket ? null : chest(it.d.art), back: art(it.d.art), ink, rectF: it.id === 'tee-260' ? [0, -0.24, 0.3, 0.15] : it.d.cut.hood ? [0.112, -0.205, 0.13, 0.065] : [0, -0.235, 0.18, 0.09] }); if (it.d.glow) it.g.u.uGlow.value = 0.25; } }
+  async function dress() { for (const it of [...items].sort((p, q) => soon(q) - soon(p))) { if (!soon(it)) await rest(); const ink = it.d.glow ? '#c8f59a' : it.d.dyes[0] === 'bone' || ['mustard', 'khaki', 'sky'].includes(it.d.dyes[0]) ? '#15181a' : '#f4eedd'; if (it === main) it.g.print({ front: chest('bhari'), back: words(state.text, state.face), ink: '#f4eedd', rectF: [0.112, -0.205, 0.13, 0.065] }); else it.g.print({ front: it.d.cut.zip || it.d.cut.placket ? null : chest(it.d.art), back: art(it.d.art), ink, rectF: it.id === 'tee-260' ? [0, -0.24, 0.3, 0.15] : it.d.cut.hood ? [0.112, -0.205, 0.13, 0.065] : [0, -0.235, 0.18, 0.09] }); if (it.d.glow) it.g.u.uGlow.value = 0.25; } }
 
   await rest();
   /* the scale */
@@ -137,6 +150,14 @@ export async function createRoof(canvas, { phone = false, reduced = false, on = 
   const RC = phone ? 420 : 1100, rg = new THREE.BufferGeometry(), rv = new Float32Array(RC * 6), rs = new Float32Array(RC * 4); for (let i = 0; i < RC; i++) { const x = 19.4 + Math.random() * 8, y = Math.random() * 5, z = -0.95 + Math.random() * 3.4, sp = 5.5 + Math.random() * 2.5; rv.set([x, y, z, x, y, z], i * 6); rs.set([0, sp, 1, sp], i * 4); } rg.setAttribute('position', new THREE.BufferAttribute(rv, 3)); rg.setAttribute('aS', new THREE.BufferAttribute(rs, 2));
   const rainU = { t: { value: 0 }, a: { value: 0 }, w: { value: 0.1 } }; const rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: rainU, vertexShader: 'attribute vec2 aS; uniform float t, w; varying float f; void main(){ vec3 p = position; float y = mod(p.y - t * aS.y, 5.0) - 0.9; p.y = y + aS.x * 0.16; p.x += (y - 1.2) * w + aS.x * 0.16 * w; f = aS.x; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }', fragmentShader: 'uniform float a; varying float f; void main(){ gl_FragColor = vec4(0.86, 0.93, 0.97, a * f * 0.55); }' })); rain.frustumCulled = false; scene.add(rain);
 
+  /* a soaked hoodie drips from its hem and cuffs until it has dried */
+  const DN = 18, drips = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0052, 10, 8), new THREE.MeshStandardMaterial({ color: '#7f9fae', roughness: 0.08, metalness: 0.2, envMap: env, transparent: true, opacity: 0.62 }), DN), drop = Array.from({ length: DN }, () => ({ y: -9, v: 0, x: 0, z: 0, hang: 0 })), dm = new THREE.Matrix4(); let dripT = 0; drips.frustumCulled = false; drips.visible = false; scene.add(drips);
+  function dripStep(dt) {
+    const g = main.g, wet = g.u.uWet.value; drips.visible = wet > 0.3 || drop.some((p) => p.y > -1); if (!drips.visible) return;
+    dripT -= dt * (wet > 0.3 ? wet * wet : 0); if (dripT <= 0) { dripT = 0.07 + Math.random() * 0.16; const p = drop.find((q) => q.y < -1); if (p) { const cuff = Math.random() < 0.35, s = (cuff ? (Math.random() < 0.5 ? -0.285 : 0.285) : (Math.random() - 0.5) * 0.44) * g.size, l = g.hook + (cuff ? 0.70 : 0.715) * g.size; Object.assign(p, { x: g.pivot.x + Math.sin(g.roll) * l + Math.cos(g.roll) * s * Math.cos(g.yaw), y: g.pivot.y - Math.cos(g.roll) * l + Math.sin(g.roll) * s, z: 0.02 + Math.random() * 0.08, v: 0, hang: 0.16 + Math.random() * 0.2, w: g.vel.x * 0.5 }); } }
+    drop.forEach((p, i) => { let k = 1; if (p.y > -1) { if (p.hang > 0) { p.hang -= dt; k = 1 - p.hang * 2.2; } else { p.v += 9.81 * dt; p.y -= p.v * dt; p.x += p.w * dt; } } const sy = 1 + Math.min(3.4, p.v * 1.5), sx = k / Math.sqrt(sy); dm.makeScale(sx, k * sy, sx).setPosition(p.x, p.y, p.z); drips.setMatrixAt(i, dm); }); drips.instanceMatrix.needsUpdate = true;
+  }
+
   /* the bulb */
   const BX = STOP[6] + (phone ? 0.42 : 0.95), bulbG = new THREE.Group(); const glass = new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffc773', emissiveIntensity: 5, roughness: 0.2 });
   { const prof = [[0, -0.075], [0.03, -0.07], [0.05, -0.045], [0.054, -0.015], [0.045, 0.018], [0.027, 0.05], [0.024, 0.07]].map(([a, b]) => new THREE.Vector2(a, b)); const b = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), glass); bulbG.add(b, mesh(new THREE.CylinderGeometry(0.03, 0.034, 0.075, 16), darkM, 0, 0.1, 0, false), mesh(new THREE.CylinderGeometry(0.005, 0.005, 3, 6), darkM, 0, 1.6, 0, false));
@@ -151,14 +172,14 @@ export async function createRoof(canvas, { phone = false, reduced = false, on = 
 
   /* stops: camera and light */
   const S = phone ? [
-    { x: 0, y: 1.42, d: 6.3 }, { x: 0, y: 1.02, d: 3.35 }, { x: 8.93, y: 1.14, d: 5.75 }, { x: 16, y: 1.0, d: 3.5 }, { x: 23.2, y: 1.28, d: 5.6 }, { x: 30, y: 1.12, d: 4.5 }, { x: 49.12, y: 1.06, d: 4.3 },
+    { x: 0, y: 1.42, d: 6.3 }, { x: 0, y: 1.02, d: 3.35 }, { x: 8.96, y: 1.0, d: 6.5 }, { x: 16, y: 1.0, d: 3.5 }, { x: 23.22, y: 1.2, d: 6.0 }, { x: 30, y: 1.12, d: 4.5 }, { x: 49.12, y: 1.06, d: 4.3 },
   ] : [
     { x: 0, y: 1.27, d: 5.25 }, { x: -0.52, y: 1.28, d: 2.75 }, { x: 8.06, y: 1.3, d: 5.0 }, { x: 16.5, y: 1.27, d: 2.95 }, { x: 23.2, y: 1.34, d: 4.5 }, { x: 30.6, y: 1.3, d: 4.4 }, { x: 49.0, y: 1.30, d: 4.2 },
   ];
   const L = [
     { p: [-5.4, 7.2, 11], c: '#fff0d6', i: 3.5, sky: '#d8efff', gnd: '#8fb59a', h: 1.15, e: 1.0 }, { p: [-6.5, 5.6, 9], c: '#fff0d6', i: 3.5, sky: '#d8efff', gnd: '#8fb59a', h: 1.2, e: 1.02 },
     { p: [4.6, 8.6, 9], c: '#fff6e6', i: 3.6, sky: '#dbeaff', gnd: '#b5694f', h: 1.2, e: 1.0 }, { p: [6.4, 6, 10], c: '#fff3df', i: 3.3, sky: '#e6e8ff', gnd: '#a79bc0', h: 1.35, e: 1.0 },
-    { p: [-3, 9, 10], c: '#b9cbd6', i: 1.25, sky: '#9fb6c6', gnd: '#45525c', h: 1.5, e: 0.95 }, { p: [-11, 3.6, 8.5], c: '#ffab62', i: 4.3, sky: '#c9a8d8', gnd: '#8a5560', h: 0.95, e: 1.0 },
+    { p: [-3, 9, 10], c: '#c3d4de', i: 1.7, sky: '#aec4d2', gnd: '#4d5a64', h: 1.95, e: 1.0 }, { p: [-11, 3.6, 8.5], c: '#ffab62', i: 4.3, sky: '#c9a8d8', gnd: '#8a5560', h: 0.95, e: 1.0 },
     { p: [0, 0, 0], c: '#ffbe70', i: 4.4, sky: '#33507c', gnd: '#141c2c', h: 0.62, e: 1.02 },
   ];
   const c1 = new THREE.Color(), c2 = new THREE.Color(), tmp = V(0, 0, 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(V(0, 0, 1), 0);
@@ -208,19 +229,19 @@ export async function createRoof(canvas, { phone = false, reduced = false, on = 
   function printed() { state.rev = 1; if (ptr.grab?.t === 'print') ptr.grab = null; main.g.push(0, -1.2); on.printed?.(); }
 
   /* walls, pipes, shutters and cables never move: place them once, and skip the ones that are streets away */
-  const alive = new Set([hemi, lamp, lamp.target, palm, rope, scale, frame, rain, bulbG, cord, crow, ...moths, ...items.map((i) => i.g.group), ...weights.map((w) => w.o)]);
+  const alive = new Set([drips, hemi, lamp, lamp.target, palm, rope, scale, frame, rain, bulbG, cord, crow, ...moths, ...items.map((i) => i.g.group), ...weights.map((w) => w.o)]);
   scene.updateMatrixWorld(true); const still = scene.children.filter((o) => !alive.has(o)).map((o) => { const b = new THREE.Box3().setFromObject(o); o.matrixWorldAutoUpdate = false; o.traverse((q) => { q.matrixAutoUpdate = false; }); return { o, a: b.min.x, b: b.max.x }; });
   let beat = 0; renderer.shadowMap.autoUpdate = !phone;
 
   /* frame */
   let raf = 0, last = 0, running = false, slow = 0, seen = 0, T = 0;
   function frameStep(now) {
-    raf = requestAnimationFrame(frameStep); const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); T += dt; update(dt, T); renderer.render(scene, cam);
+    raf = requestAnimationFrame(frameStep); const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); T += dt; update(dt, T); if (later.length && T > 1.6) behind(dt); renderer.render(scene, cam);
     seen++; if (seen > 50 && raw < 0.2) { slow = slow * 0.95 + raw * 0.05; if (slow > 0.0245 && state.pr > 0.55) { state.pr -= 0.15; slow = 0.014; seen = 0; size(); } }
   }
   function update(dt, t) {
     state.kk += (state.k - state.kk) * (1 - Math.exp(-dt * 7)); state.ee += (state.e - state.ee) * (1 - Math.exp(-dt * 8)); if (Math.abs(state.k - state.kk) > 1.4 && !state.open) state.kk = state.k; const k = clamp(state.kk, 0, 6), i = Math.min(5, Math.floor(k)), f = smoothstep(k - i, 0, 1), A = S[i], B = S[i + 1];
-    const dolly = SLOT * 7 - (phone ? 0 : 1.0), ax = (s, n) => s.x + (n === 5 ? state.ee * dolly : 0), cx = lerp(ax(A, i), ax(B, i + 1), f);
+    const dolly = SLOT * 7 - (phone ? 0 : 1.0), ax = (s, n) => s.x + (n === 5 ? state.ee * dolly - (phone ? Math.sin(state.ee * 14 * Math.PI) * SLOT * 0.11 : 0) : 0), cx = lerp(ax(A, i), ax(B, i + 1), f);
     const drift = reduced || phone ? 0 : (ptr.x / vw - 0.5) * 0.16; let d = lerp(A.d, B.d, f); const arc = Math.sin(f * Math.PI) * (phone ? 0.5 : 0.9); cam.position.set(cx + drift, lerp(A.y, B.y, f) + 0.04 - (reduced ? 0 : (ptr.y / vh - 0.5) * 0.08), d + arc + (1 - state.open) * 0.0); cam.lookAt(cx, lerp(A.y, B.y, f), 0);
     const reach = d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect + 1.6; for (const q of still) q.o.visible = q.b > cx - reach && q.a < cx + reach;
     if (phone) renderer.shadowMap.needsUpdate = (beat = 1 - beat) === 1; // on phones shadows follow at half rate
@@ -272,6 +293,7 @@ export async function createRoof(canvas, { phone = false, reduced = false, on = 
       g.wind.set(wx, 0, wz * (it.i % 2 ? 1 : 0.8)); const wetTo = (it === main || it === shell) && k > 3.4 && k < 5.4 ? (it === shell ? 0.12 : 1) : 0; const w = g.u.uWet; w.value = clamp(w.value + (state.rain > 0.2 && wetTo ? dt * 0.34 * state.rain : -dt * 0.09), 0, Math.max(wetTo, w.value - dt * 0.09)); g.step(dt, t + it.i * 1.3); o++;
       if (it.d.glow) g.u.uGlow.value = 0.2 + smoothstep(k, 4.5, 5.3) * 0.8;
     }
+    if (!reduced) dripStep(dt);
     main.g.size += (state.size - main.g.size) * (1 - Math.exp(-dt * 8));
     // rope mesh near the camera
     for (let m = 0; m < RN; m++) { const x = cx + (m / (RN - 1) - 0.5) * (half * 2 + 1.2), y = ropeY(x) - 0.004; for (let j = 0; j < RS; j++) { const q = j / RS * 6.2832, e = (m * RS + j) * 3; rn[e + 1] = Math.sin(q); rn[e + 2] = Math.cos(q); rp[e] = x; rp[e + 1] = y + rn[e + 1] * 0.0065; rp[e + 2] = rn[e + 2] * 0.0065; ru[(m * RS + j) * 2] = x * 22; ru[(m * RS + j) * 2 + 1] = j / RS; } } ropeG.attributes.position.needsUpdate = ropeG.attributes.normal.needsUpdate = ropeG.attributes.uv.needsUpdate = true;
@@ -283,12 +305,23 @@ export async function createRoof(canvas, { phone = false, reduced = false, on = 
     on.frame?.(api, cx);
   }
 
-  // compile and upload the whole wall before anyone sees it, so no stop stutters the first time
+  // before anyone sees it: compile and draw what the first view needs, a few things at a time
+  const draws = (o) => o.isMesh || o.isLine || o.isSprite; let later = [], ready = [], sent = 0, calm = 0;
   async function warm() {
-    const dg = new THREE.PlaneGeometry(0.01, 0.01), n = dg.attributes.position.count; dg.setAttribute('aPat', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); dg.setAttribute('aMeta', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
-    const dummies = items.map((it) => { const m = new THREE.Mesh(dg, it.g.mat); m.customDepthMaterial = it.g.depth; m.castShadow = m.receiveShadow = true; m.position.set(0, 1, 0); scene.add(m); return m; });
-    update(1 / 60, T); const old = []; scene.traverse((o) => { old.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); const back = () => { old.forEach(([o, v, c]) => { o.visible = v; o.frustumCulled = c; }); dummies.forEach((m) => m.removeFromParent()); };
-    const put = () => old.forEach(([o]) => { o.visible = true; o.frustumCulled = false; }); put(); try { await Promise.race([renderer.compileAsync(scene, cam), new Promise((ok) => setTimeout(ok, 2500))]); const all = old.filter(([o]) => o.isMesh || o.isLine || o.isSprite); all.forEach(([o]) => { o.visible = false; }); const n = phone ? 14 : 40; for (let i = 0; i < all.length; i += n) { const part = all.slice(i, i + n); part.forEach(([o]) => { o.visible = true; }); renderer.render(scene, cam); part.forEach(([o]) => { o.visible = false; }); await rest(); } put(); renderer.render(scene, cam); } finally { back(); dg.dispose(); }
+    update(1 / 60, T); const near = []; scene.traverseVisible((o) => { if (draws(o)) near.push(o); }); const seenNow = new Set(near); items.forEach((it, i) => { if (it.vis) near.push(dummies[i]); else later.push(dummies[i]); }); scene.traverse((o) => { if (draws(o) && !seenNow.has(o)) later.push(o); });
+    if (phone) near.push(...later.splice(0)); // a slow phone is better off with everything ready before the first scroll
+    await Promise.race([Promise.all(near.map(kick)), new Promise((ok) => setTimeout(ok, 6000))]); const n = phone ? 8 : 30; for (let i = 0; i < near.length; i += n) { first(near.slice(i, i + n)); await rest(); }
+  }
+  // the rest of the wall: sent to compile once the first view is up, drawn once into a single pixel as soon as it is ready and nobody is scrolling
+  function behind(dt) {
+    if (sent < later.length) { const o = later[sent++], ok = kick(o); ok.then(() => { later[later.indexOf(o)] = null; ready.push(o); }); }
+    calm = Math.abs(state.k - state.kk) + Math.abs(state.e - state.ee) < 0.003 && !ptr.down ? calm + dt : 0; if (calm > 0.3 && ready.length) { first(ready.splice(0, phone ? 2 : 6)); seen = 0; }
+  }
+  function first(part) {
+    const hid = []; scene.traverse((o) => { if (draws(o) && o.visible) { hid.push(o); o.visible = false; } });
+    const up = []; for (const o of part) { if (!o.parent) { o.userData.speck = 1; scene.add(o); } for (let p = o; p && p !== scene; p = p.parent) { up.push([p, p.visible, p.frustumCulled]); p.visible = true; p.frustumCulled = false; } }
+    renderer.setViewport(0, 0, 1, 1); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); renderer.setViewport(0, 0, vw, vh);
+    up.reverse().forEach(([p, v, f]) => { p.visible = v; p.frustumCulled = f; }); hid.forEach((o) => { o.visible = true; }); part.forEach((o) => { if (o.userData.speck) o.removeFromParent(); }); renderer.shadowMap.needsUpdate = true;
   }
 
   const api = {

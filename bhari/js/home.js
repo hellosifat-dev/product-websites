@@ -1,5 +1,5 @@
 // Home: ties the scroll to the rooftop and the panels to what hangs on the line.
-import { $, $$, reduced, isPhone, isReel, canGL, dyePicker, sizePicker, inkPicker, addToBag, fail, phoneOk, toast, esc, GOODS, SIZES, money } from './core.js';
+import { $, $$, reduced, isPhone, isReel, canGL, painted, dyePicker, sizePicker, inkPicker, addToBag, fail, phoneOk, toast, esc, GOODS, SIZES, money } from './core.js';
 import { INKS, REVIEWS } from './data.js';
 import { fontsReady } from './art.js';
 
@@ -61,10 +61,10 @@ $('form[data-form="visit"]').addEventListener('submit', (e) => { const f = e.tar
 /* go */
 async function start() {
   measure(); scrolled();
-  if (!canGL()) { document.body.classList.add('flat'); return; }
-  const [{ createRoof }] = await Promise.all([import('./roof.js'), fontsReady()]);
+  await painted; if (!canGL()) { document.body.classList.add('flat'); return; }
+  const fonts = fontsReady(), { createRoof } = await import('./roof.js');
   try {
-    api = await createRoof($('#scene'), { phone: isPhone, reduced, on: { frame: drawTags, over: (id) => { over = id; }, touch: () => nudge?.classList.add('gone'), pick: (id) => { if (Math.round(api.state.kk) !== 1) location.href = `product.html?id=${id}`; }, scale: scaleSays, printed, bulb: bulbSays, storm: (v) => rain.classList.toggle('on', v) } });
+    api = await createRoof($('#scene'), { phone: isPhone, reduced, fonts, on: { frame: drawTags, over: (id) => { over = id; }, touch: () => nudge?.classList.add('gone'), pick: (id) => { if (Math.round(api.state.kk) !== 1) location.href = `product.html?id=${id}`; }, scale: scaleSays, printed, bulb: bulbSays, storm: (v) => rain.classList.toggle('on', v) } });
   } catch (err) { document.body.classList.add('flat'); return; }
   api.fit(1.02); api.dress(); const [k, e] = where(); api.jump(k, e); scaleSays(0, MASS.map(() => false));
   await api.warm(); { const [k2, e2] = where(); api.jump(k2, e2); }

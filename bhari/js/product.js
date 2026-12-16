@@ -1,5 +1,5 @@
 // Product page: one garment, its dyes, sizes, weather and numbers.
-import { $, $$, reduced, isPhone, isReel, canGL, dyePicker, sizePicker, addToBag, fail, card, WALLS, GOODS, DYES, SIZES, money, goodById, esc, WORN } from './core.js';
+import { $, $$, reduced, isPhone, isReel, canGL, painted, dyePicker, sizePicker, addToBag, fail, card, WALLS, GOODS, DYES, SIZES, money, goodById, esc, WORN } from './core.js';
 import { fontsReady } from './art.js';
 const q = new URLSearchParams(location.search), g = goodById(q.get('id')); let size = g.stock.L ? 'L' : 'M', dye = g.dyes.includes(q.get('dye')) ? q.get('dye') : g.dyes[0], st = null;
 const stage = $('#stage'), img = $('#p-img'); stage.style.setProperty('--wall', WALLS[g.id]); document.title = `${g.name} | Bhari`; $('meta[name="description"]').content = g.short; $('link[rel="canonical"]').href += `?id=${g.id}`;
@@ -16,7 +16,7 @@ $('form[data-form="buy"]').addEventListener('submit', () => { addToBag({ id: g.i
 { const l = WORN[g.id]; if (l) { const box = $('#p-worn'); if (g.id === 'storm-shell') $('p', box).textContent = 'A style photo of someone else in a long rain shell, so you can see how it falls. It is not our shell.'; $('.worn-row', box).innerHTML = l.map((w) => `<figure><img src="img/worn/${w.n}.webp" alt="${esc(w.what)}" width="900" height="1200" loading="lazy" style="object-position:${w.pos}"><figcaption>Style photo by <a href="${w.at}" rel="noopener" target="_blank">${esc(w.by)}</a> on Unsplash</figcaption></figure>`).join(''); box.hidden = false; } }
 const at = GOODS.indexOf(g); $('#p-next').innerHTML = [1, 2, 3, 4].map((i) => card(GOODS[(at + i) % GOODS.length])).join('');
 const flip = $('#p-flip'), say = () => { flip.textContent = st.back ? 'Show the front' : 'Show the back'; }; flip.addEventListener('click', () => { st.turn(!st.back); say(); }); $('#p-gust').addEventListener('click', () => st.gust()); $('#p-sun').addEventListener('input', (e) => st.day(e.target.value / 100));
-if (canGL()) { const [{ createStage }] = await Promise.all([import('./stage.js'), fontsReady()]); try {
+await painted; if (canGL()) { const [{ createStage }] = await Promise.all([import('./stage.js'), fontsReady()]); try {
   st = createStage($('#stage canvas'), { wall: WALLS[g.id], phone: isPhone, reduced, zoom: isPhone ? 1.07 : 0.98, y: isPhone ? -0.04 : 0 }); st.onturn = say; say(); await st.hang(g, dye); st.size(SIZES.find((x) => x.id === size).scale); st.start(); stage.classList.add('on'); window.__stage = st;
   if (isReel) { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); await wait(900); st.turn(true); await wait(1500); st.dye(g.dyes[1]); await wait(1300); st.turn(false); await wait(1200); st.gust(); await wait(1500); st.day(0.85); await wait(1300); st.day(0.98); await wait(1500); st.turn(true); await wait(1600); st.day(0.38); }
 } catch (e) { $('.stage-ui').hidden = true; } } else $('.stage-ui').hidden = true;

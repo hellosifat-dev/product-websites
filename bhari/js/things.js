@@ -4,7 +4,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), { lerp } = THREE.MathUtils, T
 let seed = 77; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, r2 = (a, b) => a + (b - a) * rnd();
 
 // many small parts, one mesh: every part brings its own colour
-class Bin {
+export class Bin {
   p = []; n = []; c = [];
   add(g, color, m = null, vary = 0.06) {
     const q = g.index ? g.toNonIndexed() : g; if (m) q.applyMatrix4(m); const P = q.attributes.position, N = q.attributes.normal, k = 1 + (rnd() - 0.5) * 2 * vary, col = new THREE.Color(color);

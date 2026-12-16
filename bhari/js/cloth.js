@@ -31,8 +31,8 @@ export function noiseTexture() {
   const a = new Float32Array(S * S); for (let i = 0; i < S * S; i++) a[i] = r();
   const M = S - 1, keep = {}; // one long blur, stopped three times
   const blur = (n, from) => {
-    let x = keep[from] || a;
-    for (let k = from || 0; k < n; k++) { const o = new Float32Array(S * S); for (let y = 0; y < S; y++) for (let i = 0; i < S; i++) o[y * S + i] = (x[y * S + i] * 2 + x[y * S + (i + 1 & M)] + x[y * S + (i - 1 & M)] + x[(y + 1 & M) * S + i] + x[(y - 1 & M) * S + i]) / 6; x = o; }
+    let x = (keep[from] || a).slice(), o = new Float32Array(S * S);
+    for (let k = from || 0; k < n; k++) { for (let y = 0; y < S; y++) { const r = y * S, d = (y + 1 & M) * S, u = (y - 1 & M) * S; o[r] = (x[r] * 2 + x[r + 1] + x[r + M] + x[d] + x[u]) / 6; for (let i = 1; i < M; i++) o[r + i] = (x[r + i] * 2 + x[r + i + 1] + x[r + i - 1] + x[d + i] + x[u + i]) / 6; o[r + M] = (x[r + M] * 2 + x[r] + x[r + M - 1] + x[d + M] + x[u + M]) / 6; } const q = x; x = o; o = q; }
     keep[n] = x; let lo = 9, hi = -9; for (const v of x) { lo = Math.min(lo, v); hi = Math.max(hi, v); } return x.map((v) => (v - lo) / (hi - lo));
   };
   const b1 = blur(2, 0), b2 = blur(24, 2), b3 = blur(90, 24);

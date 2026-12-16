@@ -3,6 +3,8 @@ import { GOODS, DYES, SIZES, ZONES, WALLS, WORN, money, goodById } from './data.
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, isPhone = matchMedia('(max-width: 700px)').matches, isReel = new URLSearchParams(location.search).has('reel');
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// the words are on the page before the 3D starts working
+export const painted = new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 400); });
 export const canGL = () => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; } };
 if (isReel) document.documentElement.classList.add('reel');
 
