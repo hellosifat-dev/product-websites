@@ -134,7 +134,7 @@ export function createBike(cfg0 = STARTS[0].cfg) {
   const paint = paintMat(), lugP = paintMat(), std = (o) => new THREE.MeshStandardMaterial(o), leather = std({ color: HIDE.tan, roughness: 0.46, bumpMap: M.hide, bumpScale: 0.5 }), tape = std({ color: HIDE.tan, roughness: 0.72, map: M.wrap, bumpMap: M.turns, bumpScale: 2.2 }), cloth = std({ color: '#93844f', roughness: 0.92, map: M.weave });
   const word = std({ transparent: true, roughness: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), nameM = word.clone();
   const parts = {}, pop = {}, link = { m: null, n: 0, b: null, p: PITCH, zc: 0.048, o: { x: 0, y: 0, a: 0 } };
-  const st = { cfg: { ...cfg0 }, F: null, pedal: 0.35, roll: 0, steer: 0, apart: 0, bare: 0, tubes: 0, gear: 5, gearNow: 5, sweep: 9, ring: 46, cogs: LIGHT_ROAD, dirty: 1, seen: null, word: true };
+  const st = { cfg: { ...cfg0 }, F: null, pedal: 0.35, roll: 0, steer: 0, apart: 0, bare: 0, tubes: 0, gear: 5, gearNow: 5, sweep: 9, ring: 46, cogs: LIGHT_ROAD, dirty: 1, seen: null, word: true, spread: V(1, 1, 1) };
   let spinR, spinF, crank, crankL, pedR, pedL, cage, mechBody, jock = [];
 
   /* put layers of [geometry, material] into as few meshes as possible */
@@ -274,7 +274,7 @@ export function createBike(cfg0 = STARTS[0].cfg) {
   function pose() {
     if (!st.F) return; if (st.dirty || st.gearNow !== st.seen) { chain(); st.dirty = 0; st.seen = st.gearNow; links(); st.lp = st.pedal; } else if (st.lp !== st.pedal) { links(); st.lp = st.pedal; }
     crank.rotation.z = crankL.rotation.z = -st.pedal; pedR.rotation.z = st.pedal + 0.05; pedL.rotation.z = st.pedal - Math.PI + 0.05; spinR.rotation.z = spinF.rotation.z = -st.roll; for (const j of jock) j.rotation.z = st.pedal * 4; front.quaternion.setFromAxisAngle(st.F.ha, st.steer);
-    let i = 0; for (const [k, g] of Object.entries(parts)) { const u = g.userData, lag = (i++ % 6) * 0.05, p = pop[k] || 0, a = u.tube ? ease(st.tubes) : ease(st.apart * 1.25 - lag) + ease(st.bare * 1.25 - lag) * 2.6; g.position.copy(u.home).addScaledVector(u.away, a); u.out = (u.out || 0) + ((u.poke || 0) - (u.out || 0)) * 0.16; if (u.out > 0.002) g.position.z += u.out * 0.16; if (p) g.position.y += p * p * 0.5; g.scale.setScalar(p ? 1 - 0.25 * p * p : 1); g.visible = u.tube || st.bare < 0.97; } word.visible = st.word !== false;
+    let i = 0; for (const [k, g] of Object.entries(parts)) { const u = g.userData, lag = (i++ % 6) * 0.05, p = pop[k] || 0, a = u.tube ? ease(st.tubes) : ease(st.apart * 1.25 - lag) + ease(st.bare * 1.25 - lag) * 2.6; g.position.copy(u.away).multiply(st.spread).multiplyScalar(a).add(u.home); u.out = (u.out || 0) + ((u.poke || 0) - (u.out || 0)) * 0.16; if (u.out > 0.002) g.position.z += u.out * 0.16; if (p) g.position.y += p * p * 0.5; g.scale.setScalar(p ? 1 - 0.25 * p * p : 1); g.visible = u.tube || st.bare < 0.97; } word.visible = st.word !== false;
   }
   const settle = () => { for (const m of [paint, lugP]) { const u = m.userData.u; u.uA.value.copy(u.uB.value); u.uMA.value = u.uMB.value; u.uS.value = 9; } st.sweep = 9; };
   function tick(dt) {

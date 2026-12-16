@@ -19,8 +19,8 @@ const D = [
 ];
 // phones: the bicycle stands in the upper part, the words on the floor below it
 const P = [
-  { p: [0.02, 0.85, 5.1], t: [0.02, 0.06, 0], yaw: -0.92 }, { p: [0.06, 1.0, 11.5], t: [0.06, -0.1, 0], yaw: 0 }, { p: [0.42, 0.56, 1.10], t: [0.42, 0.585, 0], yaw: 0 }, { p: [0.02, 0.85, 6.2], t: [0.02, -0.16, 0], yaw: -0.80 },
-  { p: [-0.20, 0.36, 2.35], t: [-0.20, 0.06, 0], yaw: 0.08 }, { p: [0.02, 0.85, 6.4], t: [0.02, -0.14, 0], yaw: -0.80 }, { p: [0.06, 0.9, 7.6], t: [0.06, 0.60, 0], yaw: -0.10 },
+  { p: [0.02, 0.85, 5.1], t: [0.02, 0.06, 0], yaw: -0.92 }, { p: [0.02, 0.9, 9.5], t: [0.02, 0.10, 0], yaw: 0 }, { p: [0.42, 0.56, 1.10], t: [0.42, 0.585, 0], yaw: 0 }, { p: [0.02, 0.85, 6.2], t: [0.02, -0.16, 0], yaw: -0.80 },
+  { p: [-0.20, 0.36, 2.35], t: [-0.20, 0.06, 0], yaw: 0.08 }, { p: [0.02, 0.85, 6.4], t: [0.02, -0.14, 0], yaw: -0.80 }, { p: [0.06, 0.9, 7.5], t: [0.06, 0.98, 0], yaw: -0.10 },
 ];
 const S = D.map((d, i) => (phone ? { ...d, ...P[i] } : d));
 
@@ -34,7 +34,7 @@ export async function start() {
   await Promise.race([document.fonts.load('700 60px "Grenze Gotisch"'), new Promise((r) => setTimeout(r, 1200))]);
   const rest = () => new Promise((r) => setTimeout(r, 0)), { renderer, scene, key, hemi } = studio(canvas, { phone }); await rest(); materials(); await rest();
   const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 80), room = new THREE.Group(), door = shutter({ w: 11, h: 3.7 }), mirror = phone ? null : reflection(), ground = floor(60, 26, { mirror }); scene.add(room, ground); room.add(door);
-  let mine = { ...STARTS[0].cfg }; const bike = createBike(mine), B = bike.st; scene.add(bike.root); bike.still();
+  let mine = { ...STARTS[0].cfg }; const bike = createBike(mine), B = bike.st; if (phone) B.spread.set(0.52, 1.5, 1); scene.add(bike.root); bike.still();
   const steelM = new THREE.MeshStandardMaterial({ color: '#4a2a50', roughness: 0.5, metalness: 0.4 }), box = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.receiveShadow = true; room.add(o); return o; };
   for (const s of [-1, 1]) box(0.14, 3.8, 0.16, s * 5.52, 1.9, -1.42, steelM); box(11.2, 1.4, 0.5, 0, 4.2, -1.3, steelM);
 
@@ -51,16 +51,16 @@ export async function start() {
   const weld = { heat: 0, fill: 0, on: false, near: 0, auto: false, at: jp.clone().add(V(0.02, -0.02, 0.02)), done: false };
 
   /* ---- state ---- */
-  const st = { k: 0, e: 0, kk: 0, yaw: 0, yawV: 0, yawT: 0, hand: null, w: 0, dist: 0, go: 0, bare: 0, ap: 0, tu: 0, lift: 0, steer: 0, look: 1 }, ptr = { x: 0.5, y: 0.5, in: false }, c1 = new THREE.Color(), c2 = new THREE.Color(), va = V(0, 0), vb = V(0, 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(V(0, 0, 1), -0.018);
+  const st = { k: 0, e: 0, kk: 0, moved: 0, yaw: 0, yawV: 0, yawT: 0, hand: null, w: 0, dist: 0, go: 0, bare: 0, ap: 0, tu: 0, lift: 0, steer: 0, look: 1 }, ptr = { x: 0.5, y: 0.5, in: false }, c1 = new THREE.Color(), c2 = new THREE.Color(), va = V(0, 0), vb = V(0, 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(V(0, 0, 1), -0.018);
   const where = () => { const y = scrollY, vh = innerHeight; for (let i = stops.length - 1; i >= 0; i--) { const s = stops[i], t = s.offsetTop, h = s.offsetHeight; if (y >= t - 1 || i === 0) { const room = h - vh, q = y - t; if (q <= room) return [i, room > 0 ? clamp(q / room) : 0]; const f = (q - room) / vh; return i === stops.length - 1 ? [i, 1] : [i + clamp(f), f > 0.5 ? 0 : 1]; } } return [0, 0]; };
 
   let bareSteel = false; function dressFor(k) { const want = k > 1.5 && k < 2.6; if (want !== bareSteel) { bareSteel = want; bike.set(want ? { paint: 'steel', lug: 'steel' } : { paint: mine.paint, lug: mine.lug }, { instant: want || reduced }); B.word = !want; } }
   const ctr = {}; function centres() { const b = new THREE.Box3(); for (const [k, g] of Object.entries(bike.parts)) { b.setFromObject(g); if (!b.isEmpty()) ctr[k] = b.getCenter(V(0, 0)).sub(g.position); } } bike.root.updateMatrixWorld(true); centres();
 
   { const set = bike.set; bike.set = (...a) => { st.size = (st.size || 0) + 1; return set(...a); }; }
-  const draw = thrift(renderer, scene, cam, ground, mirror);
+  const draw = thrift(renderer, scene, cam, ground, mirror, { gap: phone ? 80 : 0 });
   function step(dt, t) {
-    const [k1, e1] = where(); st.k = k1; st.e = e1; const jump = Math.abs(st.k - st.kk) > 1.3; st.kk = jump || reduced ? st.k : st.kk + (st.k - st.kk) * (1 - Math.exp(-dt * 8)); const k = st.kk, i = Math.min(5, Math.floor(k)), f = smooth(k - i), a = S[i], b = S[i + 1], near = Math.round(k), E = near === Math.round(st.k) ? st.e : 0; dressFor(k);
+    const [k1, e1] = where(); if (k1 !== st.k || e1 !== st.e) st.moved = t; st.k = k1; st.e = e1; const jump = Math.abs(st.k - st.kk) > 1.3; st.kk = jump || reduced ? st.k : st.kk + (st.k - st.kk) * (1 - Math.exp(-dt * 8)); const k = st.kk, i = clamp(Math.floor(k), 0, 5), f = smooth(k - i), a = S[i], b = S[i + 1], near = Math.round(k), E = near === Math.round(st.k) ? st.e : 0; dressFor(k);
     // camera
     const px = phone || reduced ? 0 : (ptr.x - 0.5), py = phone || reduced ? 0 : (ptr.y - 0.5), mix = (n) => lerp(a[n], b[n], f); va.set(...a.p).lerp(vb.set(...b.p), f); const pull = Math.sin(f * Math.PI) * (k > 1 && k < 3 ? 0.25 : 0.5); va.x += px * 0.10 * va.z / 3; va.y -= py * 0.05 * va.z / 3; va.z += pull; cam.position.copy(va); va.set(...a.t).lerp(vb.set(...b.t), f); cam.lookAt(va);
     // light and colour
@@ -74,7 +74,7 @@ export async function start() {
     // pedalling
     if (near === 4) { if (st.hand !== 'pedal') st.w *= Math.exp(-dt * 0.35); if (st.hand !== 'pedal' && st.w < 0.02) st.w = 0; const turn = Math.max(0, st.w) * dt; if (st.hand !== 'pedal' && st.drive > 0) { st.drive -= dt; st.w += (7.3 - st.w) * (1 - Math.exp(-dt * 1.6)); } B.pedal += turn; B.roll += turn * bike.ratio(); } else st.w = 0;
     // out into the morning
-    const lift = k > 5.15 ? smooth(clamp((k - 5.15) / 0.75)) : 0; door.userData.lift(lift * 3.62); const day = smooth(clamp((lift - 0.15) / 0.7)), G = ground.userData.u; out.g.visible = lift > 0.001; if (k > 0.6) out.load(); st.go += ((k > 5.85 ? 1 : 0) - st.go) * (1 - Math.exp(-dt * 1.2)); if (k > 5.85 && !reduced) { const v = 3.6 * st.go * dt; st.dist += v; bike.ride(v); B.pedal += v / 0.342 / bike.ratio(); } else if (k < 5.6) st.dist = 0; if (reduced && k > 5.85) st.dist = 8;
+    const lift = k > 5.15 ? smooth(clamp((k - 5.15) / 0.75)) : 0; door.userData.lift(lift * 3.62); const day = smooth(clamp((lift - 0.15) / 0.7)), G = ground.userData.u; out.g.visible = lift > 0.001; if (phone ? k > 4.6 || (k > 0.6 && t - st.moved > 0.5) : k > 0.6) out.load(); /* phones fetch the lane while nobody is scrolling */ st.go += ((k > 5.85 ? 1 : 0) - st.go) * (1 - Math.exp(-dt * 1.2)); if (k > 5.85 && !reduced) { const v = 3.6 * st.go * dt; st.dist += v; bike.ride(v); B.pedal += v / 0.342 / bike.ratio(); } else if (k < 5.6) st.dist = 0; if (reduced && k > 5.85) st.dist = 8;
     if (out.g.visible) out.move(st.dist); G.uShift.value = st.dist; G.uEdge.value = day > 0 ? 5.62 : 1e3; G.uBack.value = lift > 0 ? 1 : 0; G.uFoot.value = 1 - lift;
     if (day !== st.day) { st.day = day; const dawn = day > 0.5; scene.environment = dawn ? out.light : inside; key.map = dawn ? out.open : cookie; key.position.lerpVectors(K0, LIGHT.pos, day); key.position.y += Math.sin(day * Math.PI) * 1.6; hemi.color.copy(hemiSky).lerp(c2.set(LIGHT.sky), day); hemi.groundColor.copy(hemiFloor).lerp(c2.set(LIGHT.ground), day); }
     if (day > 0) { hemi.intensity *= lerp(1, 0.62, day); key.intensity *= lerp(1, LIGHT.k, day); key.color.lerp(c2.set(LIGHT.color), day); key.angle = lerp(key.angle, 0.72, day); } room.position.x = -st.dist; room.visible = st.dist < 13; bike.body.position.y = near === 6 && st.go > 0.05 ? Math.abs(Math.sin(st.dist * 2.1)) * 0.0022 : 0; 
@@ -96,7 +96,7 @@ export async function start() {
   /* labels on the pieces in the air */
   const tagBox = $('#tags'), tagEls = PARTS.map(([id, name, note], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tag'; b.dataset.i = i; b.setAttribute('aria-pressed', 'false'); const s = document.createElement('span'); s.textContent = name; b.append(s); b.addEventListener('click', () => pick(i)); b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pick(i)); tagBox.append(b); return b; });
   function pick(i) { PARTS.forEach(([id], j) => { const g = bike.parts[id]; if (g) g.userData.poke = i === j ? 1 : 0; tagEls[j].setAttribute('aria-pressed', i === j); }); $('#part-name').textContent = PARTS[i][1]; $('#part-note').textContent = PARTS[i][2]; }
-  function tags() { const w = canvas.clientWidth, h = canvas.clientHeight, on = st.ap > 0.75 && Math.abs(st.k - 1) < 0.35; tagBox.classList.toggle('on', on); if (!on) return; PARTS.forEach(([id], i) => { const g = bike.parts[id], c = ctr[id]; if (!g || !c) return; va.copy(g.position).add(c); va.z = 0; va.project(cam); tagEls[i].style.transform = `translate(${((va.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((0.5 - va.y * 0.5) * h).toFixed(1)}px) translate(-22px, -50%)`; }); }
+  function tags() { const w = st.cw, h = st.ch, on = st.ap > 0.75 && Math.abs(st.k - 1) < 0.35; tagBox.classList.toggle('on', on); if (!on) return; PARTS.forEach(([id], i) => { const g = bike.parts[id], c = ctr[id]; if (!g || !c) return; va.copy(g.position).add(c); va.z = 0; va.project(cam); tagEls[i].style.transform = `translate(${((va.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((0.5 - va.y * 0.5) * h).toFixed(1)}px) translate(-22px, -50%)`; }); }
   $('#whole').addEventListener('click', (e) => { st.together = !st.together; e.currentTarget.textContent = st.together ? 'Take it apart' : 'Put it back together'; });
 
   /* paint */
@@ -129,12 +129,12 @@ export async function start() {
   canvas.addEventListener('touchmove', (e) => { if (weld.on && e.cancelable) e.preventDefault(); }, { passive: false });
 
   colour(); speed(); card(STARTS[0]); pick(3); for (const p of Object.values(bike.parts)) p.userData.poke = 0;
-  const run = loop(renderer, canvas, (w, h) => { cam.aspect = w / h; cam.updateProjectionMatrix(); mirror?.size(w, h); st.size = (st.size || 0) + 1; }, step, { phone });
+  const run = loop(renderer, canvas, (w, h) => { st.cw = w; st.ch = h; cam.aspect = w / h; cam.updateProjectionMatrix(); mirror?.size(w, h); st.size = (st.size || 0) + 1; }, step, { phone });
   await rest();
   // upload everything before the shutter is up
   { const vis = []; scene.traverse((o) => { vis.push([o, o.visible]); if (!o.isLight) o.visible = true; }); step(0, 0); vis.forEach(([o]) => { if (!o.isLight) o.visible = true; }); try { await warm(renderer, scene, cam, mirror); await new Promise((r) => setTimeout(r, 30)); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); await new Promise((r) => setTimeout(r, 30)); mirror?.draw(renderer, scene, cam, ground); } catch { /* compiled on first use instead */ } vis.forEach(([o, v]) => { o.visible = v; }); }
   draw.on = true; step(0, 0); if (reduced) { addEventListener('scroll', () => step(0, 0), { passive: true }); } run.start(); canvas.classList.add('ready'); document.documentElement.classList.add('gl');
-  const api = { st, B, bike, weld, choose, pick, renderer, stops, set drive(v) { st.drive = v; } }; window.__ostler = api; if (REEL) reel(api); return api;
+  const api = { st, B, bike, weld, choose, pick, renderer, stops, set drive(v) { st.drive = v; } }; window.__ostler = api; if (REEL && !location.search.includes('film')) reel(api); return api;
 }
 
 /* a hands-free tour for filming: index.html?reel */

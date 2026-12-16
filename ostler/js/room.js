@@ -1,5 +1,6 @@
 // The workshop: light to reflect, a floor, and the roller shutter that is the back wall of every scene.
 import * as THREE from '../vendor/three.min.js';
+import { REEL } from './core.js';
 export { THREE };
 
 export function studio(canvas, { phone = false, shadow = 2048, alpha = false } = {}) {
@@ -78,11 +79,11 @@ export function reflection() {
 }
 
 /* draw only what moved: nothing new, no frame; nothing turned, no new shadow; the reflection follows on every other frame */
-export function thrift(renderer, scene, cam, ground, mirror) {
-  let was = [], turned = [], n = 0, owe = false; renderer.shadowMap.autoUpdate = false; const differs = (a, b) => { if (a.length !== b.length) return true; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 2e-5) return true; return false; };
+export function thrift(renderer, scene, cam, ground, mirror, { gap = 0 } = {}) { // gap: the least time between two new shadows, in ms, for phones
+  let was = [], turned = [], n = 0, owe = false, cast = 0; renderer.shadowMap.autoUpdate = false; const differs = (a, b) => { if (a.length !== b.length) return true; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 2e-5) return true; return false; };
   const draw = (view, body, { force = false, half = false } = {}) => {
     if (!draw.on) return false; // nothing is drawn before the shaders are ready
-    const p = cam.position, q = cam.quaternion, v = [p.x, p.y, p.z, q.x, q.y, q.z, cam.aspect, fresh.n, ...view], b = force || differs(body, turned), a = b || differs(v, was); n++; if (!a && !owe) return false; if (b && (!half || n % 2 || force)) { renderer.shadowMap.needsUpdate = true; turned = body; } if (a) was = v;
+    const p = cam.position, q = cam.quaternion, v = [p.x, p.y, p.z, q.x, q.y, q.z, cam.aspect, fresh.n, ...view], now = performance.now(), b = force || differs(body, turned), a = b || differs(v, was); n++; if (!a && !owe) return false; if (b && (!half || n % 2 || force) && (force || now - cast >= gap)) { renderer.shadowMap.needsUpdate = true; turned = body; cast = now; } if (a) was = v;
     if (mirror) { if (n % 2 || force || !a) { mirror.draw(renderer, scene, cam, ground); owe = false; } else owe = true; } renderer.render(scene, cam); return true;
   }; return draw;
 }
@@ -95,7 +96,7 @@ export async function warm(renderer, scene, cam, mirror) { const jobs = [rendere
 export function loop(renderer, canvas, size, step, { phone = false } = {}) {
   let raf = 0, last = 0, on = false, seen = true, slow = 0, n = 0, pr = 1; const cap = () => Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75) * pr;
   const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setPixelRatio(cap()); renderer.setSize(w, h, false); size(w, h); };
-  const go = (t) => { raf = requestAnimationFrame(go); const raw = (t - last) / 1000; last = t; step(Math.min(0.05, raw), t / 1000); if (++n > 60 && raw < 0.2) { slow = slow * 0.95 + raw * 0.05; if (slow > 0.0235 && pr > 0.55) { pr -= 0.15; slow = 0.014; n = 0; fit(); } } };
+  const go = (t) => { raf = requestAnimationFrame(go); const raw = (t - last) / 1000; last = t; step(Math.min(0.05, raw), t / 1000); if (++n > 60 && raw < 0.2) { slow = slow * 0.95 + raw * 0.05; if (slow > 0.0235 && pr > 0.55 && !REEL) { pr -= 0.15; slow = 0.014; n = 0; fit(); } } };
   const want = () => { const w = on && seen && !document.hidden; if (w && !raf) { last = performance.now(); raf = requestAnimationFrame(go); } else if (!w && raf) { cancelAnimationFrame(raf); raf = 0; } };
   new ResizeObserver(() => { fit(); if (!raf) step(0, last / 1000); }).observe(canvas); new IntersectionObserver((e) => { seen = e[0].isIntersecting; want(); }).observe(canvas); document.addEventListener('visibilitychange', want); fit();
   return { start() { on = true; want(); }, stop() { on = false; want(); }, fit };

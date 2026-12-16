@@ -4,7 +4,7 @@ import { merge } from './bike.js';
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z), EYE = 0.88;
 export const LIGHT = { pos: V(5.6, 3.6, -5.4), k: 8.5, color: '#ffb472', sky: '#c3bbe2', ground: '#8a6a5a' };
 export function outside(renderer, { phone = false, camZ = 4.6 } = {}) {
-  const g = new THREE.Group(), T = {}, blank = flat1([255, 255, 255, 255]); blank.colorSpace = THREE.SRGBColorSpace; const mat = (o) => new THREE.MeshBasicMaterial({ map: blank, toneMapped: false, depthWrite: false, transparent: true, ...o }), w = phone ? 2048 : 0; g.visible = false;
+  const g = new THREE.Group(), T = {}, blank = flat1([255, 255, 255, 255]); blank.colorSpace = THREE.SRGBColorSpace; const mat = (o) => new THREE.MeshBasicMaterial({ map: blank, toneMapped: false, depthWrite: false, transparent: true, ...o }), small = phone ? '-s' : ''; g.visible = false;
   const layer = (z, order, dy0, dy1, width, name, o = {}) => { const D = camZ - z, h = D * (dy1 - dy0), m = new THREE.Mesh(new THREE.PlaneGeometry(width, h), mat(o)); m.position.set(0, EYE + D * (dy0 + dy1) / 2, z); m.renderOrder = order; m.visible = false; g.add(m); T[name] = { m, D, h, width }; return m; };
   layer(-42, -9, -0.18 * 0.62, 0.82 * 0.62, (camZ + 42) * 1.25, 'sky'); const far = phone ? 0.45 : 1, mid = phone ? 0.62 : 1; layer(-34, -8, -0.030 * far, 0.115 * far, 70, 'far'); layer(-26, -7, -0.065 * mid, 0.065 * mid, 56, 'mid');
   // the wall and its verge, at the edge of the tar
@@ -22,8 +22,8 @@ export function outside(renderer, { phone = false, camZ = 4.6 } = {}) {
   const pm = new THREE.PMREMGenerator(renderer), light = pm.fromScene(env, 0.015).texture; pm.dispose(); const open = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); open.colorSpace = THREE.SRGBColorSpace; open.needsUpdate = true;
   let ready = false; const load = async () => {
     if (ready) return; ready = true; const set = (m, t) => { m.material.map = t; m.visible = true; renderer.initTexture(t); }, rest = () => new Promise((r) => setTimeout(r, 60));
-    for (const n of ['sky', 'far', 'mid']) { const t = await pic(n, { srgb: true, wrap: n !== 'sky', w }), L = T[n]; if (n !== 'sky') { const tile = L.h * t.image.width / t.image.height; t.repeat.x = L.width / tile; L.P = n === 'far' ? 2400 : 400; } set(L.m, t); await rest(); }
-    set(wall, await pic('wall', { srgb: true, w })); await rest(); const b = await pic('tree', { srgb: true, w: phone ? 320 : 0 }); for (const m of bushes) { const a = b.image.width / b.image.height; m.scale.set(m.userData.h * a * (m.userData.x % 2 ? -1 : 1), m.userData.h, 1); set(m, b); }
+    for (const n of ['sky', 'far', 'mid']) { const t = await pic(n === 'sky' ? n : n + small, { srgb: true, wrap: n !== 'sky' }), L = T[n]; if (n !== 'sky') { const tile = L.h * t.image.width / t.image.height; t.repeat.x = L.width / tile; L.P = n === 'far' ? 2400 : 400; } set(L.m, t); await rest(); }
+    set(wall, await pic('wall' + small, { srgb: true })); await rest(); const b = await pic('tree' + small, { srgb: true }); for (const m of bushes) { const a = b.image.width / b.image.height; m.scale.set(m.userData.h * a * (m.userData.x % 2 ? -1 : 1), m.userData.h, 1); set(m, b); }
   };
   return { g, light, open, load, move(d) { for (const n of ['far', 'mid']) if (T[n].P) T[n].m.material.map.offset.x = d / T[n].P + (n === 'mid' ? 0.30 : 0.02); if (wall.visible) wall.material.map.offset.x = (d / P) % 1; poles.position.x = 3.4 - (d % GAP); for (const m of bushes) { const s = 46, x = (((m.userData.x - d * 0.9) % s) + s) % s - 14; m.position.set(x, 0.12 + m.userData.h / 2, -9); } } };
 }
