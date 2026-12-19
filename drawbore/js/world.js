@@ -25,7 +25,7 @@ export function hasGL() { if (GL === null) { try { const c = document.createElem
 export class World {
   constructor(canvas, { fov = 24, shadow = 3.4, dpr, place = true } = {}) {
     this.canvas = canvas; this.phone = innerWidth < 760; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); this.cap = dpr || (this.phone ? 1.5 : 1.75);
-    r.setClearColor(0, 0); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; this.ao = shut;
+    r.debug.checkShaderErrors = false; r.setClearColor(0, 0); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; this.ao = shut;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(fov, 1, .1, 60); this.fov = fov;
     const s = this.sun = new THREE.DirectionalLight('#fff', 3); s.castShadow = true; s.shadow.mapSize.setScalar(this.phone ? 1024 : 2048); s.shadow.radius = 5; s.shadow.bias = -.0006; s.shadow.normalBias = .012; this.scene.add(s, s.target);
     this.fill = new THREE.HemisphereLight('#EAF0FF', '#B9A58E', .55); this.scene.add(this.fill);

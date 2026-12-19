@@ -20,3 +20,6 @@
   .od{padding-top:calc(40svh + 40px)}.od-c,.slip{width:100%}.od-c h1{position:absolute;top:84px}.od-c>h1+div{margin-top:0}
 }
 @media(max-width:560px){form:not(.dims):not([data-mini]){grid-template-columns:1fr}#lines li{grid-template-columns:1fr auto}#lines .pr{grid-column:2;grid-row:1}.qty{grid-column:1/-1}#lines li>.pr{align-self:start}.sel .btn{flex:1}}
+
+/* reading and touch */
+@media (max-width: 800px) { main nav a, main .tabs a { min-height: 44px; } }

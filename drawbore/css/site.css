@@ -49,3 +49,7 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{w
 .no-gl .ln.top{background-image:url(../img/row.webp)}.no-gl #peg{background-image:url(../img/peg.webp)}.no-gl #tusk{background-image:url(../img/tusk.webp)}.no-gl #wedge{background-image:url(../img/wedge.webp)}.no-gl #lap{background-image:url(../img/lap.webp)}.no-gl .wk.top{background-image:url(../img/log.webp)}.no-gl .saw .pin{background-image:url(../img/saw.webp)}.no-gl .folk{background-image:url(../img/pile.webp)}.no-gl .rm{background-image:url(../img/room.webp)}.no-gl .lost{background-image:url(../img/apart.webp)}.no-gl .sum{padding-bottom:70px}
 @media(max-width:900px){.no-gl .s,.no-gl .pin{background-size:auto 46svh;background-position:74% 100%}.no-gl .cfg{background-position:34% 96px;background-size:auto 36svh}.no-gl .rm{background-position:54% 96px;background-size:auto 50svh}.no-gl .ln.top{background-size:100vw auto}.no-gl .flat{background-position:80% 300px;background-size:auto 46svh}.no-gl .sum{padding-bottom:44px}.no-gl .parts{padding-bottom:140px}}
 @media(min-width:901px){.no-gl .cfg{background-size:78% auto;background-position:-3vw 40%}}
+
+/* reading and touch */
+::selection { background: var(--blue); color: #fff; }
+@media (max-width: 800px) { .foot a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; } }
