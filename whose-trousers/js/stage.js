@@ -6,7 +6,7 @@ import { studio } from './real.js';
 export { THREE };
 export const phone = matchMedia('(max-width: 760px)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let R = null, raf = 0, last = 0, slow = 0; const views = new Set(); let cap = phone ? 1.5 : 1.75;
-export const canGL = () => { if (R) return true; try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { return false; } R.setPixelRatio(1); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.setClearColor(0, 0); return true; };
+export const canGL = () => { if (R) return true; try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { return false; } R.setPixelRatio(1); R.debug.checkShaderErrors = false; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.setClearColor(0, 0); return true; };
 // on a phone there is no shadow pass: people carry their own contact shadow (person.js)
 export function lights(scene, o = {}) {
   // one soft key from high on the left, the room fills the rest; tint is the colour of the walls bouncing back
@@ -17,7 +17,9 @@ export function view(canvas, o) {     // o: { scene, camera, tick(t, dt, view), 
   const v = { canvas, cx: canvas.getContext('2d'), on: false, w: 0, h: 0, k: 1, t: 0, dirty: 3, ready: false, ...o }; views.add(v);
   // build the shaders in the background before the first picture, so the page does not stop while they compile
   // and send the pictures to the graphics card one at a time, a frame apart, instead of all in the first frame
-  const warm = async () => { try { if (R.compileAsync) await R.compileAsync(v.scene, v.camera); } catch (e) { /* drawn the slow way */ } const ts = new Set(); v.scene.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k] && m[k].isTexture && !m[k].sent && !m[k].isRenderTargetTexture) ts.add(m[k]); }); for (const t of ts) { t.sent = 1; R.initTexture(t); await new Promise((r) => setTimeout(r, 0)); } v.ready = true; v.dirty = 3; go(); }; setTimeout(warm, 0);
+  const warm = async () => { try { if (R.compileAsync) await R.compileAsync(v.scene, v.camera); } catch (e) { /* drawn the slow way */ } const ts = new Set(); v.scene.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k] && m[k].isTexture && !m[k].sent && !m[k].isRenderTargetTexture) ts.add(m[k]); }); for (const t of ts) { t.sent = 1; R.initTexture(t); await new Promise((r) => setTimeout(r, 0)); }
+    // one picture one pixel big: the graphics card finishes linking every shader, shadows included, now and not on the first real frame
+    try { R.setViewport(0, 0, 1, 1); R.setScissor(0, 0, 1, 1); R.setScissorTest(true); R.render(v.scene, v.camera); } catch (e) { /* drawn the slow way */ } v.ready = true; v.dirty = 3; go(); }; v.warm = warm; setTimeout(warm, 0);
   v.fit = () => { const k = Math.min(devicePixelRatio || 1, cap) * (o.scale || 1), w = Math.max(2, Math.round(canvas.clientWidth * k)), h = Math.max(2, Math.round(canvas.clientHeight * k)); if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; } v.w = w; v.h = h; v.k = k; v.cw = canvas.clientWidth; v.ch = canvas.clientHeight; if (v.camera.isPerspectiveCamera) { v.camera.aspect = w / h; v.camera.updateProjectionMatrix(); } o.resize?.(v); v.dirty = 3; };
   new ResizeObserver(v.fit).observe(canvas); new IntersectionObserver((e) => { v.on = e.at(-1).isIntersecting; if (v.on) { v.dirty = 3; go(); } }, { rootMargin: '6%' }).observe(canvas); v.fit(); return v;
 }
@@ -32,6 +34,8 @@ function frame(now) {
   if (dt > 0.03 && dt < 0.09) slow++; else slow = Math.max(0, slow - 0.6); if (slow > 50 && cap > 0.9) { slow = 0; cap = Math.max(0.9, cap - 0.25); views.forEach((v) => v.fit()); }
   if (any && !document.hidden) raf = requestAnimationFrame(frame);
 }
+// resolves once every scene made so far has its shaders built and its pictures on the graphics card
+export const allReady = () => new Promise((r) => { const k = () => ([...views].every((v) => v.ready) ? r() : setTimeout(k, 60)); k(); });
 export const go = () => { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 document.addEventListener('visibilitychange', go);
 // the round stage people stand on

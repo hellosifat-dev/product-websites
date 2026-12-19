@@ -1,7 +1,7 @@
 // The home page: the turntable, the mix-up, the wash, the walk, and lights out.
 import { $, $$, reduced, isReel, small, wait, setWho, who, person, piece, PEOPLE, SLOTS, money, addToBag, lookLink, toast, drag, store, esc } from './core.js';
 import { outfitPrice } from './data.js';
-import { THREE, view, lights, canGL, go, disc, phone, send } from './stage.js';
+import { THREE, view, lights, canGL, go, disc, phone, send, allReady } from './stage.js';
 import { makePerson, stride, loose } from './person.js';
 import { mix, clamp } from './cut.js';
 import { pavement, asphalt, texReady } from './street.js';
@@ -63,6 +63,16 @@ function turntable() {
 
 /* ---------- 2. everybody has the wrong trousers on ---------- */
 // six people at once is a long stop on a phone, so a crowd is built one person per task
+// The first time the browser paints a new kind of gradient or soft shadow it builds a small program for the graphics card, and on the way down
+// the page that can stop everything for half a second. So once, while the page is idle at the top, a copy of everything below is painted
+// where nobody can see it (almost fully transparent, no pictures, nothing to click or read), and taken away a second later.
+function prime() {
+  const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true'); box.inert = true;
+  box.style.cssText = 'position:fixed;inset:0;overflow:hidden;opacity:.004;pointer-events:none;z-index:2147483646;contain:strict';
+  for (const s of $$('main > section:not(#turn), main > footer')) { const c = s.cloneNode(true); c.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id')); c.querySelectorAll('canvas, img').forEach((e) => e.remove()); c.style.position = 'absolute'; c.style.inset = '0 0 auto'; box.append(c); }
+  document.body.append(box); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { box.remove(); r(); }, 1000))));
+}
+const idleTick = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 300 }) : setTimeout(r, 20)));
 const crowd = async (list, f) => { const out = []; for (const [i, x] of list.entries()) { out.push(f(x, i)); await new Promise((r) => setTimeout(r, 0)); } return out; };
 async function mixup() {
   close($('#mixup'));
@@ -116,8 +126,8 @@ function walk() {
   // the street in depth: the near pavement under the walker, the road, and the tenements across it about 80 m off, with the city behind in the haze
   const tx = (c, rx, ry, flip = true) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = flip; t.repeat.set(rx, ry); return t; }, DH = 80, HW = 75;
   const flat = (w, d, mat, z, y = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; m.position.set(0, y, z); m.receiveShadow = true; scene.add(m); return m; };
-  const pv = tx(pavement(), 10, 1, false), as = tx(asphalt(), 40, 26);
-  texReady.then(() => { pv.image = pavement(); pv.needsUpdate = true; as.image = asphalt(); as.needsUpdate = true; });
+  const pv = tx(document.createElement('canvas'), 10, 1, false), as = tx(document.createElement('canvas'), 40, 26);
+  texReady.then(() => { pv.image = pavement(); pv.needsUpdate = true; send(pv); as.image = asphalt(); as.needsUpdate = true; send(as); });
   flat(36, 4.8, new THREE.MeshStandardMaterial({ map: pv, roughness: 0.92 }), 0.6); flat(160, DH, new THREE.MeshStandardMaterial({ map: as, roughness: 0.85 }), -1.8 - DH / 2, -0.004);
   for (const z of [-1.97, -2.12]) flat(160, 0.08, new THREE.MeshStandardMaterial({ color: '#d7a522', roughness: 0.75 }), z, 0.001);
   const back = (w, h, z, y0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false, fog: false })); m.position.set(0, y0 + h / 2, z); m.renderOrder = -1; scene.add(m); return m; };
@@ -129,11 +139,13 @@ function walk() {
   function trip(i) { const T = TRIPS[i], first = n < 0; n = i; host.style.setProperty('--sky', T.sky); host.classList.toggle('night', !!T.night); L.a.color.setRGB(...(T.night ? [0.42, 0.46, 0.7] : [0.95, 0.93, 0.92])); L.d.color.setRGB(...(T.night ? [1, 0.78, 0.52] : [1, 0.95, 0.89])); L.d.intensity = T.night ? 1.3 : 2.6; houses.material.color.setRGB(...(T.night ? [0.3, 0.32, 0.5] : [1, 1, 1])); city.material.color.setRGB(...(T.night ? [0.25, 0.25, 0.45] : [1, 1, 1])); SLOTS.forEach((s, k) => setTimeout(() => { if (n === i) a.wear(s, T.w[s]); }, first || reduced ? 0 : k * 90));
     const ids = SLOTS.map((s) => T.w[s]).filter(Boolean); card.classList.add('swap'); setTimeout(() => { card.innerHTML = `<h3>To ${esc(T.to)}</h3><p>${esc(T.say)}</p><ul>${ids.map((d) => `<li><a href="piece.html?id=${d}">${esc(piece(d).name)}</a> <b>${money(piece(d).price)}</b></li>`).join('')}</ul><div class="row"><button type="button" class="btn" data-all>Wear all of it, ${money(ids.reduce((q, d) => q + piece(d).price, 0))}</button><a class="btn line" href="${lookLink(a.p.id, T.w)}">Change something</a></div>`; $('#k-clock').textContent = T.at; card.classList.remove('swap'); }, first ? 0 : 160); [...dots.children].forEach((b, k) => b.setAttribute('aria-current', String(k === i))); }
   card.addEventListener('click', (e) => { if (e.target.closest('[data-all]')) addToBag(SLOTS.map((s) => TRIPS[n].w[s]).filter(Boolean).map((id) => ({ id }))); });
-  view(cv, { scene, camera: cam, live: true, resize(v) { const H = small ? 2.5 : 2.55, D = H / 2 / Math.tan((16 * Math.PI) / 360); cam.position.set(0, 0.55, D); cam.lookAt(0, H / 2 - 0.24, 0); cam.far = 2000;
+  const wv = view(cv, { scene, camera: cam, live: true, resize(v) { const H = small ? 2.5 : 2.55, D = H / 2 / Math.tan((16 * Math.PI) / 360); cam.position.set(0, 0.55, D); cam.lookAt(0, H / 2 - 0.24, 0); cam.far = 2000;
     // the walker keeps the frame they had in the old, shorter canvas; the canvas now reaches the top so the houses and sky fit above
     const F = v.ch, oh = Math.min(F, phone ? innerHeight * 0.64 : Math.min(innerHeight * 0.78, 800)), ob = phone ? 172 : 6; cam.aspect = v.cw / oh; cam.setViewOffset(v.cw, oh, 0, -(F - ob - oh), v.cw, F); cam.updateProjectionMatrix(); pxm = oh / H; }, tick(t, dt) {
     const p = clamp((scrollY - host.offsetTop) / Math.max(1, run())), i = Math.min(4, (p * 5) | 0); if (i !== n) trip(i); const want = p * 15, d = want - ph; ph = damp(ph, want, 9, dt); vis = damp(vis, clamp(Math.abs(d) * 14), 6, dt);
-    stride(a.b, ph, a.goal, mix(0.25, 1, vis)); if (vis < 0.04) { a.strike('stand', 6); a.smile('smile'); } else { a.name = 'walk'; a.speed = 26; } a.look(0.35, 0.05); a.update(t, dt); x = ph * a.b.hip * 0.34 * 3.57 * pxm * 0.92; const m = x / pxm; pv.offset.x = m / 3.6; as.offset.x = m / 4; if (houses.material.map) houses.material.map.offset.x = (m * 2.2) / HW; if (city.material.map) city.material.map.offset.x = (m * 0.6) / 714; } }); void st;
+    stride(a.b, ph, a.goal, mix(0.25, 1, vis)); if (vis < 0.04) { a.strike('stand', 6); a.smile('smile'); } else { a.name = 'walk'; a.speed = 26; } a.look(0.35, 0.05); a.update(t, dt); x = ph * a.b.hip * 0.34 * 3.57 * pxm * 0.92; const m = x / pxm; pv.offset.x = m / 3.6; as.offset.x = m / 4; if (houses.material.map) houses.material.map.offset.x = (m * 2.2) / HW; if (city.material.map) city.material.map.offset.x = (m * 0.6) / 714; } });
+  // the clothes for all five trips are cut and printed now, while nobody is looking, not one trip at a time on the way past
+  (async () => { const me = a, was = {}; SLOTS.forEach((s) => { was[s] = a.worn[s]?.id || null; }); for (const T of TRIPS) for (const s of SLOTS) { if (n >= 0 || a !== me) return; if (T.w[s]) { a.wear(s, T.w[s]); await idleTick(); } } if (n < 0 && a === me) { a.outfit(was); await wv.warm(); } })(); void st;
 }
 
 /* ---------- 5. lights out ---------- */
@@ -148,7 +160,12 @@ async function night() {
 }
 
 if (live) {
-  setTimeout(paintStreet, 2500); turntable(); near($('#mixup'), mixup); near($('#wash'), wash); near($('#walk'), walk); near($('#night'), night); go();
+  // every scene further down is built while the page is idle, one at a time, so scrolling to it never waits for its people or its shaders;
+  // if someone gets there first, it is built then
+  const once = (f) => { let p = null; return () => p || (p = Promise.resolve().then(f)); }, B = [['#mixup', once(mixup)], ['#wash', once(wash)], ['#walk', once(walk)], ['#night', once(night)]];
+  const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 400 }) : setTimeout(r, 30)));
+  turntable(); B.forEach(([s, f]) => near($(s), f)); go(); paintStreet();
+  (async () => { await allReady(); for (const [, f] of B) { await idle(); await f(); await allReady(); } await idle(); await prime(); })();
   if (isReel) (async () => { const T = window.__turn, to = (s, o = 0) => scrollTo({ top: $(s).offsetTop + o * innerHeight, behavior: 'smooth' }); await wait(1800); for (const i of [2, 3]) { T.settle(i); await wait(1300); } T.toggle(); await wait(2600); T.toggle(); await wait(900); to('#mixup'); await wait(2600); const b = $$('#m-grid button'); b[0].click(); await wait(600); b[1].click(); await wait(1500); to('#wash'); await wait(1900); $('#w-spin').click(); await wait(1800); window.__wash.pull(0); await wait(1500); const top = $('#walk').offsetTop, h = $('#walk').offsetHeight - innerHeight; scrollTo({ top, behavior: 'smooth' }); await wait(900); const t0 = performance.now(); await new Promise((r) => { const f = (n) => { const k = Math.min(1, (n - t0) / 9000); scrollTo(0, top + h * k); if (k < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); }); to('#night'); await wait(2200); window.__night(true); })();
 } else {
   toast('Your browser can’t show the people moving, so here they are standing still.');

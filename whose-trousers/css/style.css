@@ -181,3 +181,23 @@ h1:focus { outline: 0; }
   .looks { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; padding: 6px var(--pad) 26px; margin-top: 28px; scrollbar-width: none; }
   .looks li { flex: 0 0 72%; scroll-snap-align: center; }
 }
+
+/* reading and touch */
+::selection { background: var(--ink); color: var(--paper); }
+@media (max-width: 800px) { .foot a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; } }
+@media (max-width: 800px) { .mix button[aria-label*=" in "] { min-width: 40px; } }
+
+/* the washing machine's steel ring, drum and glass are pictures of exactly what the rules above draw (img/wash), so the page does not paint
+   all those gradients and masks again when it scrolls there, and the drum turns on its own layer without being painted again every frame */
+.door { box-shadow: none !important; }
+.door::before { inset: -14.04%; border-radius: 0; background: url(../img/wash/ring-d.webp) 0 0 / 100% 100% no-repeat; -webkit-mask: none; mask: none; }
+.fins { background: url(../img/wash/fins-d.webp) 0 0 / 100% 100% no-repeat; will-change: transform; }
+.fins i { display: none; }
+.glass { background: url(../img/wash/glass-d.webp) 0 0 / 100% 100% no-repeat; box-shadow: none; }
+@media (max-width: 760px) {
+  .door::before { inset: -8.735%; background-image: url(../img/wash/ring-m.webp); }
+  .fins { background-image: url(../img/wash/fins-m.webp); }
+  .glass { background-image: url(../img/wash/glass-m.webp); }
+}
+/* the last column swings a little past the edge of the window: cut that off sideways so the page cannot be dragged left and right */
+@media (min-width: 761px) { .hung { overflow-x: clip; } }
