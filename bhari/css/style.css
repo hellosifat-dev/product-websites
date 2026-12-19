@@ -178,3 +178,6 @@ html:active-view-transition-type(back)::view-transition-old(root) { animation: p
 @media (max-width: 800px) { .foot a, .night-foot a, .nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; } }
 @media (max-width: 700px) { .rail .pinned { width: 38%; } .rail .pinned small { font-size: .75rem; } .filters button { min-width: 44px; } }
 @media (max-width: 700px) { .panel .row .btn { flex: 1 1 auto; white-space: nowrap; font-size: 1rem; padding-inline: .72em; gap: .45em; } }
+/* --o changes on every scroll frame: kept to the panel itself so its contents need no restyle */
+@property --o { syntax: '<number>'; inherits: false; initial-value: 1; }
+:is(.say, .panel, .night-a, .visit)::after { --o: inherit; }

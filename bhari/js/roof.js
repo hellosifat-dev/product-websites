@@ -234,10 +234,12 @@ export async function createRoof(canvas, { phone = false, reduced = false, fonts
   let beat = 0; renderer.shadowMap.autoUpdate = !phone;
 
   /* frame */
-  let raf = 0, last = 0, running = false, slow = 0, seen = 0, T = 0;
+  let raf = 0, last = 0, running = false, slow = 0, seen = 0, T = 0, cost = 0, half = false, odd = false;
+  // a phone that needs more than 7 ms for one frame of the roof draws the roof every other frame, so the page itself keeps scrolling smoothly
   function frameStep(now) {
-    raf = requestAnimationFrame(frameStep); const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); T += dt; update(dt, T); if (later.length && T > 1.6) behind(dt); renderer.render(scene, cam);
-    seen++; if (seen > 50 && raw < 0.2) { slow = slow * 0.95 + raw * 0.05; if (slow > 0.0245 && state.pr > 0.55) { state.pr -= 0.15; slow = 0.014; seen = 0; size(); } }
+    raf = requestAnimationFrame(frameStep); if (half && (odd = !odd)) return; const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); T += dt; const w0 = performance.now(); update(dt, T); if (later.length && T > 1.6) behind(dt); renderer.render(scene, cam);
+    if (T > 2) { cost = cost * 0.94 + (performance.now() - w0) * 0.06; if (!half && cost > 7) half = true; else if (half && cost < 3.5) half = false; }
+    seen++; if (!half && seen > 50 && raw < 0.2) { slow = slow * 0.95 + raw * 0.05; if (slow > 0.0245 && state.pr > 0.55) { state.pr -= 0.15; slow = 0.014; seen = 0; size(); } }
   }
   function update(dt, t) {
     state.kk += (state.k - state.kk) * (1 - Math.exp(-dt * 7)); state.ee += (state.e - state.ee) * (1 - Math.exp(-dt * 8)); if (Math.abs(state.k - state.kk) > 1.4 && !state.open) state.kk = state.k; const k = clamp(state.kk, 0, 6), i = Math.min(5, Math.floor(k)), f = smoothstep(k - i, 0, 1), A = S[i], B = S[i + 1];

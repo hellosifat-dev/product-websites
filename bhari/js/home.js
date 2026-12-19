@@ -15,7 +15,7 @@ function where() {
   for (let i = 0; i < secs.length; i++) { const { t, h } = tops[i], hold = Math.max(1, h - vh), end = t + h - vh; if (y >= t - (i ? 0 : 1) && y <= end) { k = i; e = (y - t) / hold; break; } if (y > end && (i === secs.length - 1 || y < tops[i + 1].t)) { k = i + (i === secs.length - 1 ? 0 : (y - end) / vh); e = 1; if (k > i) e = k - i > 0.5 ? (i + 1 === 5 ? 0 : 1) : 1; break; } }
   return [Math.min(6, k), Math.min(1, Math.max(0, e))];
 }
-let onStop = -1; function scrolled() { if (!tops.length) return; const [k, e] = where(); if (api) api.set(k, e); secs.forEach((s, i) => { const d = Math.abs(k - i), o = i === 6 ? Math.max(0, Math.min(1, (k - 5.45) * 2.4)) : Math.max(0, Math.min(1, 1.55 - d * 3.4)); pins[i].style.setProperty('--o', o.toFixed(3)); pins[i].classList.toggle('flat-on', o > 0.995); pins[i].style.visibility = o < 0.02 ? 'hidden' : ''; }); if (nudge) nudge.style.opacity = k > 0.1 ? 0 : ''; const n = Math.round(k); if (n !== onStop) { onStop = n; document.body.dataset.at = n; } }
+let onStop = -1; function scrolled() { if (!tops.length) return; const [k, e] = where(); if (api) api.set(k, e); secs.forEach((s, i) => { const d = Math.abs(k - i), o = i === 6 ? Math.max(0, Math.min(1, (k - 5.45) * 2.4)) : Math.max(0, Math.min(1, 1.55 - d * 3.4)); const el = pins[i], v = o.toFixed(3); if (el.ov === v) return; el.ov = v; el.style.setProperty('--o', v); el.classList.toggle('flat-on', o > 0.995); el.style.visibility = o < 0.02 ? 'hidden' : ''; /* only touch what changed: every write costs a restyle */ }); if (nudge) nudge.style.opacity = k > 0.1 ? 0 : ''; const n = Math.round(k); if (n !== onStop) { onStop = n; document.body.dataset.at = n; } }
 addEventListener('scroll', scrolled, { passive: true }); addEventListener('resize', () => { measure(); scrolled(); });
 
 /* price tags that follow the clothes */
@@ -59,8 +59,17 @@ const day = $('#v-day'), time = $('#v-time'); { const d = new Date(), o = []; fo
 $('form[data-form="visit"]').addEventListener('submit', (e) => { const f = e.target, n = $('#v-name'), p = $('#v-phone'); const a = fail(n, n.value.trim().length < 2 ? 'Tell us who to shout for.' : ''), b = fail(p, phoneOk(p.value) ? '' : 'Use a full phone number, like 01700 555 260.'); if (!a || !b) { (a ? p : n).focus(); return; } const ok = $('.ok', f); ok.hidden = false; ok.textContent = `See you ${day.options[day.selectedIndex].text.toLowerCase().replace(/^(mon|tues|wednes|thurs|satur|sun)/, (m) => 'on ' + m[0].toUpperCase() + m.slice(1))} at ${time.value}, ${n.value.trim().split(' ')[0]}. Ring the bell marked 6 and start climbing.`; $('button[type="submit"]', f).textContent = 'Change the booking'; });
 
 /* go */
+/* every panel is painted once, unseen, while the roof loads, so its first real appearance needs no new raster work on the GPU */
+async function warmPanels() {
+  const fr = () => new Promise((r) => requestAnimationFrame(r)), keep = secs.map((s) => { const p = $('.pin', s); return [p, p.getAttribute('style')]; });
+  for (const [p] of keep) p.style.cssText += ';position:fixed;inset:0;opacity:.004;pointer-events:none;z-index:-1';
+  pins.forEach((el) => { el.style.visibility = 'visible'; el.style.setProperty('--o', '1'); el.classList.add('flat-on'); });
+  await fr(); await fr(); await fr();
+  for (const [p, st] of keep) { if (st === null) p.removeAttribute('style'); else p.setAttribute('style', st); }
+  pins.forEach((el) => { el.ov = null; el.classList.remove('flat-on'); }); scrolled();
+}
 async function start() {
-  measure(); scrolled();
+  measure(); scrolled(); if (!reduced) warmPanels();
   await painted; if (!canGL()) { document.body.classList.add('flat'); return; }
   const fonts = fontsReady(), { createRoof } = await import('./roof.js');
   try {
