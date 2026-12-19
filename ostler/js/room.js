@@ -90,13 +90,24 @@ export function thrift(renderer, scene, cam, ground, mirror, { gap = 0 } = {}) {
 /* ask for every shader at once and let the driver work on them in the background, for the screen and for the reflection */
 export async function warm(renderer, scene, cam, mirror) { const jobs = [renderer.compileAsync(scene, cam)]; if (mirror) { renderer.setRenderTarget(mirror.rt); jobs.push(renderer.compileAsync(scene, cam)); renderer.setRenderTarget(null); } await Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 9000))]);
   // then one material at a time, so no single task is long
-  const all = [], one = new Map(), rest = () => new Promise((r) => setTimeout(r, 0)); scene.traverse((o) => { if (o.isMesh) { all.push([o, o.visible]); if (!one.has(o.material)) one.set(o.material, o); o.visible = false; } }); for (const o of one.values()) { o.visible = true; renderer.render(scene, cam); await rest(); o.visible = false; } all.forEach(([o, v]) => { o.visible = v; }); }
+  const all = [], one = new Map(), rest = () => new Promise((r) => setTimeout(r, 0)); scene.traverse((o) => { if (o.isMesh) { all.push([o, o.visible]); if (!one.has(o.material)) one.set(o.material, o); o.visible = false; } }); for (const o of one.values()) { o.visible = true; renderer.render(scene, cam); await rest(); o.visible = false; }
+  // and every mesh once, a few at a time, so no shape is first sent to the GPU while someone scrolls
+  const meshes = all.map(([o]) => o).filter((o) => !one.has(o.material) || one.get(o.material) !== o); for (let i = 0; i < meshes.length; i += 14) { const part = meshes.slice(i, i + 14); part.forEach((o) => { o.visible = true; }); renderer.render(scene, cam); part.forEach((o) => { o.visible = false; }); await rest(); }
+  all.forEach(([o, v]) => { o.visible = v; }); }
+
+/* paint an unseen copy of each part of the page for a few frames while the scene loads, so their first real appearance needs no new raster work on the GPU */
+export async function warmPaint(parts) {
+  const box = document.createElement('div'), fr = () => new Promise((r) => requestAnimationFrame(r)); box.setAttribute('aria-hidden', 'true'); box.inert = true; box.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;opacity:.004;pointer-events:none;z-index:-1';
+  for (const p of parts) { const c = p.cloneNode(true); for (const e of [c, ...c.querySelectorAll('[name],[id]')]) { e.removeAttribute('name'); e.removeAttribute('id'); } c.style.cssText += ';position:absolute;left:0;top:0;width:100%;margin:0'; box.append(c); }
+  document.body.append(box); await fr(); await fr(); await fr(); box.remove();
+}
 
 /* a loop that stops when nobody can see it and lowers its resolution when the machine struggles */
 export function loop(renderer, canvas, size, step, { phone = false } = {}) {
-  let raf = 0, last = 0, on = false, seen = true, slow = 0, n = 0, pr = 1; const cap = () => Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75) * pr;
+  let raf = 0, last = 0, on = false, seen = true, slow = 0, n = 0, pr = 1, cost = 0, half = false, odd = false, T = 0; const cap = () => Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75) * pr;
   const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setPixelRatio(cap()); renderer.setSize(w, h, false); size(w, h); };
-  const go = (t) => { raf = requestAnimationFrame(go); const raw = (t - last) / 1000; last = t; step(Math.min(0.05, raw), t / 1000); if (++n > 60 && raw < 0.2) { slow = slow * 0.95 + raw * 0.05; if (slow > 0.0235 && pr > 0.55 && !REEL) { pr -= 0.15; slow = 0.014; n = 0; fit(); } } };
+  // a phone that needs more than 7 ms for one frame of the scene draws it every other frame, so the page itself keeps scrolling smoothly
+  const go = (t) => { raf = requestAnimationFrame(go); if (half && (odd = !odd)) return; const raw = (t - last) / 1000; last = t; const w0 = performance.now(); step(Math.min(0.05, raw), t / 1000); T += raw; if (T > 2 && raw < 0.2) { cost = cost * 0.94 + (performance.now() - w0) * 0.06; if (!half && cost > 7) half = true; else if (half && cost < 3.5) half = false; } if (!half && ++n > 60 && raw < 0.2) { slow = slow * 0.95 + raw * 0.05; if (slow > 0.0235 && pr > 0.55 && !REEL) { pr -= 0.15; slow = 0.014; n = 0; fit(); } } };
   const want = () => { const w = on && seen && !document.hidden; if (w && !raf) { last = performance.now(); raf = requestAnimationFrame(go); } else if (!w && raf) { cancelAnimationFrame(raf); raf = 0; } };
   new ResizeObserver(() => { fit(); if (!raf) step(0, last / 1000); }).observe(canvas); new IntersectionObserver((e) => { seen = e[0].isIntersecting; want(); }).observe(canvas); document.addEventListener('visibilitychange', want); fit();
   return { start() { on = true; want(); }, stop() { on = false; want(); }, fit };

@@ -1,5 +1,5 @@
 // The home page: one bicycle, seven stops. Scroll walks the camera; every stop has something to do with your hands.
-import { THREE, studio, shutter, floor, contact, reflection, thrift, warm, loop } from './room.js';
+import { THREE, studio, shutter, floor, contact, reflection, thrift, warm, warmPaint, loop } from './room.js';
 import { outside, LIGHT } from './dawn.js';
 import { createBike, materials, tube } from './bike.js';
 import { PAINTS, STARTS, sum, pounds, toLink, saved } from './data.js';
@@ -132,7 +132,7 @@ export async function start() {
   const run = loop(renderer, canvas, (w, h) => { st.cw = w; st.ch = h; cam.aspect = w / h; cam.updateProjectionMatrix(); mirror?.size(w, h); st.size = (st.size || 0) + 1; }, step, { phone });
   await rest();
   // upload everything before the shutter is up
-  { const vis = []; scene.traverse((o) => { vis.push([o, o.visible]); if (!o.isLight) o.visible = true; }); step(0, 0); vis.forEach(([o]) => { if (!o.isLight) o.visible = true; }); try { await warm(renderer, scene, cam, mirror); await new Promise((r) => setTimeout(r, 30)); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); await new Promise((r) => setTimeout(r, 30)); mirror?.draw(renderer, scene, cam, ground); } catch { /* compiled on first use instead */ } vis.forEach(([o, v]) => { o.visible = v; }); }
+  { const vis = []; scene.traverse((o) => { vis.push([o, o.visible]); if (!o.isLight) o.visible = true; }); step(0, 0); vis.forEach(([o]) => { if (!o.isLight) o.visible = true; }); try { if (!reduced) warmPaint([...stops, ...$$('footer')]); await warm(renderer, scene, cam, mirror); await new Promise((r) => setTimeout(r, 30)); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); await new Promise((r) => setTimeout(r, 30)); mirror?.draw(renderer, scene, cam, ground); } catch { /* compiled on first use instead */ } vis.forEach(([o, v]) => { o.visible = v; }); }
   draw.on = true; step(0, 0); if (reduced) { addEventListener('scroll', () => step(0, 0), { passive: true }); } run.start(); canvas.classList.add('ready'); document.documentElement.classList.add('gl');
   const api = { st, B, bike, weld, choose, pick, renderer, stops, set drive(v) { st.drive = v; } }; window.__ostler = api; if (REEL && !location.search.includes('film')) reel(api); return api;
 }
