@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paak® — Dhaka on Wax</title>
+<meta name="description" content="Play three instrumental loops from a day in Dhaka. Spin the record, change the speed and print a sleeve of your own.">
+<link rel="canonical" href="https://paak.sifat.codes/">
+<meta name="theme-color" content="#eeeade">
+<meta property="og:title" content="Paak — Dhaka on Wax">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Paak">
+<meta property="og:description" content="A day in Dhaka on a virtual turntable. Three tracks, three sleeves and a record you can spin.">
+<meta property="og:url" content="https://paak.sifat.codes/">
+<meta property="og:image" content="https://paak.sifat.codes/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23ff561b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicAlbum","name":"Dhaka on Wax","byArtist":{"@type":"MusicGroup","name":"Paak"},"numTracks":3}</script>
+<script src="art.js" defer></script>
+<script src="player.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to player</a>
+<header>
+<a class="logo" href="#main" aria-label="Paak home"><i></i>Paak<sup>®</sup></a>
+<nav id="links"><a href="#main">Turntable</a><a href="#records">Tracklist</a><a href="#studio">Sleeve studio</a><button data-about>About ↗</button></nav>
+<button class="sound" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>Sound on</span></button>
+<button class="menu" aria-controls="links" aria-expanded="false">Menu</button>
+</header>
+<main id="main">
+<section class="journey">
+<div class="stage">
+<div class="intro">
+<div class="edition"><i></i> City series &nbsp; / &nbsp; Vol. 01</div>
+<h1>Dhaka <br>on wax<span>.</span></h1>
+<p>One day in Dhaka, pressed into three tracks.</p>
+</div>
+<div class="rig">
+<div class="deck">
+<canvas id="base" aria-hidden="true"></canvas>
+<div class="disc" title="Drag sideways to seek or tap to play">
+<canvas id="vinyl"></canvas>
+<canvas id="label"></canvas><i class="pin"></i>
+</div>
+<canvas id="arm"></canvas>
+<div id="slider"></div><input type="range" id="pitch" min="-10" max="10" value="0" aria-label="Pitch in percent" title="Pitch ±10%">
+<div id="dial"></div><input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume" title="Volume">
+<button id="power" aria-label="Start or stop the turntable"></button>
+<button id="speed" aria-label="Switch platter speed"></button>
+</div>
+</div>
+<div class="transport">
+<div class="now"><canvas id="small"></canvas><div aria-live="polite"><strong>First Ferry</strong><small>Sadarghat · 05:40</small></div></div>
+<div class="buttons">
+<button data-prev aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M6 4H3V20H6ZM21 4L8 12L21 20Z"/></svg></button>
+<button class="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 3L21 12L6 21Z"/></svg></button>
+<button data-next aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M18 4H21V20H18ZM3 4L16 12L3 20Z"/></svg></button>
+</div>
+<div class="seek"><time id="elapsed">0:00</time><div><canvas id="wave"></canvas><input type="range" min="0" max="1000" value="0" aria-label="Seek"></div><time id="duration">0:20</time></div>
+</div>
+<div class="edge">
+<a href="#records"><span>↓</span> Scroll to explore</a>
+<button id="rpm" title="Switch speed">33⅓ RPM</button>
+</div>
+<div class="closeup"><span>01 / 03</span><h2>First Ferry</h2><p></p><button class="listen">Play track</button></div>
+</div>
+</section>
+<section id="records">
+<div class="records-heading"><h2>Tracklist</h2><p>Three stops, from dawn to the last train.<br>Pick a sleeve to put it on the turntable.</p></div>
+<div class="shelf"></div>
+</section>
+<section id="studio">
+<div class="print"><canvas id="print" aria-label="Your custom record sleeve"></canvas></div>
+<div class="editor"><h2>Sleeve <br>studio<span>.</span></h2>
+<form><label for="caption">Give your record a title</label>
+<input id="caption" type="text" required maxlength="22" value="First Ferry" pattern=".*\S.*">
+<div class="palette" aria-label="Cover artwork"></div>
+<button type="submit" class="pill">Download sleeve <span>↓</span></button>
+<output aria-live="polite"></output></form>
+</div>
+</section>
+</main>
+<footer><a href="#main" class="logo"><i></i>Paak<sup>®</sup></a><p>© 2026 Paak &nbsp; · &nbsp; Website by <a href="https://sifat.codes/">Sifat Ahmed</a></p><a href="#main">Back to deck ↑</a></footer>
+<div class="mini"><canvas id="thumb"></canvas><a href="#main">First Ferry</a><button class="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 3L21 12L6 21Z"/></svg></button><button data-next aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M18 4H21V20H18ZM3 4L16 12L3 20Z"/></svg></button></div>
+<dialog aria-labelledby="about"><button class="dismiss" aria-label="Close">×</button><h2 id="about">Paak</h2>
+<p>পাক means a turn. This little record player takes one lap around Dhaka, from the river steps to the metro platform.</p>
+<p>Each track is an original instrumental loop. Tap play, drag across the record to find a beat, or switch to 45 RPM to hear the pitch rise.</p>
+<p>In the sleeve studio you can put your own title on a print and take it home as a PNG.</p>
+<a href="#studio" class="pill">Make a sleeve ↘</a></dialog>
+<audio id="audio" preload="none" loop></audio>
+<noscript>Enable JavaScript to spin the deck. <a href="sound/0.mp3">Listen to First Ferry</a></noscript>
+</body>
+</html>
+
