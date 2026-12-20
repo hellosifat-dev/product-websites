@@ -63,6 +63,7 @@ all('.play,#power,.listen').forEach(b=>b.onclick=toggle)
 all('[data-next]').forEach(b=>b.onclick=()=>choose(index+1))
 all('[data-prev]').forEach(b=>b.onclick=()=>choose(index-1))
 audio.onplay=audio.onpause=display
+audio.onended=()=>{load(index+1);play()}
 $('.sound').onclick=()=>{
  if(audio.volume===0){volume.value=80;volume.oninput()}else mute(!audio.muted)
 }
@@ -158,7 +159,7 @@ $('.menu').onclick=()=>menu(!$('nav').classList.contains('open'))
 $('nav').onclick=()=>menu(false)
 document.onkeydown=e=>{if(e.key==='Escape')menu(false)}
 $('[data-about]').onclick=()=>$('dialog').showModal()
-all('dialog a,.dismiss').forEach(b=>b.onclick=()=>$('dialog').close())
+all('dialog:not(#cinema) a,.dismiss').forEach(b=>b.onclick=()=>$('dialog').close())
 function start(){
  drawDeck($('#base'));drawArm(arm);vinyl($('#vinyl'))
  cuts.forEach((t,i)=>{
@@ -175,6 +176,7 @@ function start(){
  })
  try{if(!sessionStorage.paak){opening=performance.now();sessionStorage.paak='1'}}catch{}
  printCover();load(0);scrollScene()
+ setupRewind()
 }
 document.fonts.load('40px Anton').catch(()=>{}).then(start)
 

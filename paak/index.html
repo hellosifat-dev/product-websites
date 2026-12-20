@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paak® — Dhaka on Wax</title>
-<meta name="description" content="Play three instrumental loops from a day in Dhaka. Spin the record, change the speed and print a sleeve of your own.">
+<meta name="description" content="Rewind to 16 Bangla and Hindi classics, make a mixtape, play a day in Dhaka on vinyl and print a sleeve of your own.">
 <link rel="canonical" href="https://paak.sifat.codes/">
 <meta name="theme-color" content="#eeeade">
 <meta property="og:title" content="Paak — Dhaka on Wax">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Paak">
-<meta property="og:description" content="A day in Dhaka on a virtual turntable. Three tracks, three sleeves and a record you can spin.">
+<meta property="og:description" content="A day in Dhaka on a virtual turntable. Two 90s mixtapes and a record you can spin.">
 <meta property="og:url" content="https://paak.sifat.codes/">
 <meta property="og:image" content="https://paak.sifat.codes/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,13 +18,15 @@
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicAlbum","name":"Dhaka on Wax","byArtist":{"@type":"MusicGroup","name":"Paak"},"numTracks":3}</script>
 <script src="art.js" defer></script>
-<script src="player.js" defer></script>
+
+<link rel="stylesheet" href="rewind.css">
+<script defer src="rewind.js"></script><script src="player.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to player</a>
 <header>
 <a class="logo" href="#main" aria-label="Paak home"><i></i>Paak<sup>®</sup></a>
-<nav id="links"><a href="#main">Turntable</a><a href="#records">Tracklist</a><a href="#studio">Sleeve studio</a><button data-about>About ↗</button></nav>
+<nav id="links"><a href="#main">Turntable</a><a href="#rewind">90s tapes</a><a href="#records">Originals</a><a href="#studio">Sleeve studio</a><button data-about>About ↗</button></nav>
 <button class="sound" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>Sound on</span></button>
 <button class="menu" aria-controls="links" aria-expanded="false">Menu</button>
 </header>
@@ -35,6 +37,7 @@
 <div class="edition"><i></i> City series &nbsp; / &nbsp; Vol. 01</div>
 <h1>Dhaka <br>on wax<span>.</span></h1>
 <p>One day in Dhaka, pressed into three tracks.</p>
+<a class="jump" href="#rewind"><i></i>Explore 90s tapes <span>↓</span></a>
 </div>
 <div class="rig">
 <div class="deck">
@@ -66,10 +69,40 @@
 <div class="closeup"><span>01 / 03</span><h2>First Ferry</h2><p></p><button class="listen">Play track</button></div>
 </div>
 </section>
+<section id="rewind">
+<div class="rewindHead">
+<div><div class="edition">Paak cassette club &nbsp; / &nbsp; 1990–99</div>
+<h2>90s rewind</h2></div>
+<p>From Bangla band anthems to Hindi film songs. Pick a tape or save songs from both to make your own.</p>
+</div>
+<div class="tapes"></div>
+<div class="mixActions"><button id="playAll" class="pill">▶ &nbsp; Play all 16</button><button id="shuffle">Shuffle ↝</button><a href="#library" id="saved">My tape (0)</a></div>
+<p class="fine">Plays in sequence on YouTube. If playback pauses, press play in the video.</p>
+</section>
+<section id="library">
+<div class="librarySide">
+<div class="edition">Cassette index</div>
+<h2>Pick your<br> tracks<span>.</span></h2>
+<p>Tap + to save a song. Your tape stays on this device.</p>
+<div class="tabs"><button>Bangla</button><button>Hindi</button><button>My tape</button></div>
+<label class="search"><input type="search" placeholder="Find a song or artist" aria-label="Find a song or artist"></label>
+</div>
+<div class="libraryList">
+<div class="listControls"><button id="playSide">▶ &nbsp; Play side</button><button id="share">Copy mix link ↗</button></div>
+<div id="trackRows"></div>
+<div id="feedback" role="status"></div></div>
+</section>
 <section id="records">
-<div class="records-heading"><h2>Tracklist</h2><p>Three stops, from dawn to the last train.<br>Pick a sleeve to put it on the turntable.</p></div>
+<div class="records-heading"><h2>Originals</h2><p>Three stops, from dawn to the last train.<br>Pick a sleeve to put it on the turntable.</p></div>
 <div class="shelf"></div>
 </section>
+<section id="notes">
+<div class="storyPic"><canvas width="1200" height="940" aria-label="A screen print of Dhaka"></canvas></div>
+<div class="notesCopy">
+<div class="edition">Field notes &nbsp; / &nbsp; <span>01</span></div><h2>Sadarghat</h2>
+<div aria-live="polite" class="storyText"><strong></strong><p></p></div>
+<div class="storyKeys"><button aria-label="Previous field note">←</button><button aria-label="Next field note">→</button><button class="pill">Play this cut</button></div>
+</div></section>
 <section id="studio">
 <div class="print"><canvas id="print" aria-label="Your custom record sleeve"></canvas></div>
 <div class="editor"><h2>Sleeve <br>studio<span>.</span></h2>
@@ -85,11 +118,18 @@
 <div class="mini"><canvas id="thumb"></canvas><a href="#main">First Ferry</a><button class="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 3L21 12L6 21Z"/></svg></button><button data-next aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M18 4H21V20H18ZM3 4L16 12L3 20Z"/></svg></button></div>
 <dialog aria-labelledby="about"><button class="dismiss" aria-label="Close">×</button><h2 id="about">Paak</h2>
 <p>পাক means a turn. This little record player takes one lap around Dhaka, from the river steps to the metro platform.</p>
-<p>Each track is an original instrumental loop. Tap play, drag across the record to find a beat, or switch to 45 RPM to hear the pitch rise.</p>
+<p>The turntable plays three original instrumentals in sequence. The tape club plays Bangla and Hindi classics through YouTube. Tap play, drag across the record to find a beat, or switch to 45 RPM to hear the pitch rise.</p>
 <p>In the sleeve studio you can put your own title on a print and take it home as a PNG.</p>
 <a href="#studio" class="pill">Make a sleeve ↘</a></dialog>
-<audio id="audio" preload="none" loop></audio>
+<dialog id="cinema" aria-labelledby="mixTitle">
+<div class="mixTop"><h2 id="mixTitle">Paak radio</h2><button id="stopMix" aria-label="Close player">×</button></div>
+<div id="screen"></div>
+<div class="playlistHint"><span>Continuous play · YouTube</span><a target="_blank" rel="noopener" id="external">Open mix ↗</a></div>
+<div class="queue"></div>
+</dialog>
+<audio id="audio" preload="metadata"></audio>
 <noscript>Enable JavaScript to spin the deck. <a href="sound/0.mp3">Listen to First Ferry</a></noscript>
 </body>
 </html>
+
 
