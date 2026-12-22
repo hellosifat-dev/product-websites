@@ -45,7 +45,7 @@ function initChrome() {
   const here = location.pathname.split('/').pop() || 'index.html'; $$('#menu a, .nav a').forEach(a => { const h = a.getAttribute('href'); if (h === here || h === './' && here === 'index.html') a.setAttribute('aria-current', 'page'); });
   const toned = $$('[data-tone]'); let tone = '', last = 0;
   const look = () => { let t = 'light'; for (const s of toned) { const r = s.getBoundingClientRect(); if (r.top <= 40 && r.bottom > 40) t = s.dataset.tone; } if (t !== tone) { tone = t; root.dataset.head = t; } };
-  addEventListener('scroll', () => { look(); const y = scrollY; root.classList.toggle('bar-away', y > last && y > innerHeight * 0.4); last = y; }, { passive: true }); look();
+  addEventListener('scroll', () => { look(); const y = scrollY; root.classList.toggle('bar-away', y > last && y > innerHeight * 0.06); last = y; }, { passive: true }); look();
 }
 
 const RULES = {

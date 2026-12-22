@@ -4,8 +4,8 @@ import { CAST } from './data.js';
 import { drawOne } from './cast.js';
 
 export class Pit {
-  constructor(el, { who = Object.keys(CAST), can, onin, onall, mouth }) {
-    Object.assign(this, { el, who, can, onin, onall, mouth }); this.cv = $('canvas', el); this.x = this.cv.getContext('2d'); this.t = 0; this.wet = []; this.p = [-999, -999]; this.size(); this.reset(); let w = innerWidth;
+  constructor(el, { who = Object.keys(CAST), can, onin, onall, mouth, text }) {
+    Object.assign(this, { el, who, can, onin, onall, mouth, text }); this.cv = $('canvas', el); this.x = this.cv.getContext('2d'); this.t = 0; this.wet = []; this.p = [-999, -999]; this.size(); this.reset(); let w = innerWidth;
     addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; this.size(); for (const b of this.b) { b.x = clamp(b.x, b.r, this.w - b.r); b.y = clamp(b.y, b.r, this.h - b.r); } });
     const at = e => { const r = this.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const near = p => this.b.filter(b => !b.in && !(b.out > 0)).map(b => [Math.hypot(b.x - p[0], b.y - (b.type === 'rhubarb' ? b.r * 0.4 : 0) - p[1]) - b.r, b]).sort((a, b) => a[0] - b[0])[0];
@@ -16,8 +16,8 @@ export class Pit {
     const up = e => { if (e.pointerId !== this.id) return; const b = this.hold; this.hold = null; if (b) b.mine = 2.5; this.id = null; if (b?.type === 'ginger') b.cling = 0.5; if (e.pointerType !== 'mouse') this.p = [-999, -999]; }; this.cv.addEventListener('pointerup', up); this.cv.addEventListener('pointercancel', up); this.cv.addEventListener('pointerleave', () => { if (!this.hold) this.p = [-999, -999]; });
     new IntersectionObserver(es => { this.on = es[0].isIntersecting; if (this.on) this.run(); }, { rootMargin: '60px' }).observe(el);
   }
-  size() { const r = this.cv.getBoundingClientRect(); this.w = r.width; this.h = r.height; this.q = Math.min(devicePixelRatio || 1, 1.5); this.cv.width = this.w * this.q; this.cv.height = this.h * this.q; this.floor = this.h - (phone() ? 26 : 40); }
-  reset() { const k = phone() ? 0.9 : clamp(this.w / 1060, 1.1, 1.8), m = this.gap(); this.b = this.who.map((type, i) => { const r = CAST[type].r * k; return { type, r, x: m[0], y: m[1] + 30, out: 0.25 + i * 0.13, vx: (i % 2 ? 1 : -1) * (phone() ? 60 + i * 26 : 160 + i * 75), vy: (type === 'bubble' ? -300 : -900) - (i % 3) * 170, a: 0, va: 0, in: 0, said: 0, no: 0, blink: i, shock: 0 }; }); this.all = false; }
+  size() { const r = this.cv.getBoundingClientRect(); this.w = r.width; this.h = r.height; this.q = Math.min(devicePixelRatio || 1, 1.5); this.cv.width = this.w * this.q; this.cv.height = this.h * this.q; this.floor = this.h - (phone() ? 26 : 40); this.words = null; }
+  reset() { const k = phone() ? 0.9 : clamp(this.w / 1060, 1.1, 1.8), m = this.gap(); this.b = this.who.map((type, i) => { const r = CAST[type].r * k; return { type, r, x: m[0], y: m[1] + 30, out: 0.25 + i * 0.13, vx: (i % 2 ? 1 : -1) * (phone() ? 60 + i * 26 : 160 + i * 75), vy: phone() ? -330 - (i % 3) * 60 : (type === 'bubble' ? -300 : -900) - (i % 3) * 170, a: 0, va: 0, in: 0, said: 0, no: 0, blink: i, shock: 0 }; }); this.all = false; }
   get left() { return this.b.filter(b => !b.in).length; }
   toss() { const b = this.b.find(q => !q.in && !(q.toss > 0)); if (!b) return; b.toss = 1.2; b.out = b.free = 0; b.mine = 3; const m = this.gap(); b.no = 9; b.said = 1.2; b.x = m[0]; b.y = Math.max(m[1] - b.r * 3.4, b.r); b.vx = 0; b.vy = 60; b.va = 2; this.run(); }
   gap() { const r = this.can.getBoundingClientRect(), c = this.cv.getBoundingClientRect(); return [r.left + r.width / 2 - c.left, r.top - c.top + r.height * 0.07, r.height * 0.27, r.height]; }
@@ -50,6 +50,9 @@ export class Pit {
       }
       const bx = clamp(b.x, mx - mr, mx + mr), by = clamp(b.y, top + 8, top + mh), ex = b.x - bx, ey = b.y - by, d = Math.hypot(ex, ey); if (d < b.r && this.hold !== b) { const nx = d ? ex / d : (dx < 0 ? -1 : 1), ny = d ? ey / d : 0, vn = b.vx * nx + b.vy * ny; b.x = bx + nx * b.r; b.y = by + ny * b.r; if (vn < 0) { b.vx -= (1 + E) * vn * nx; b.vy -= (1 + E) * vn * ny; } if (b.type === 'cucumber') b.dir = nx > 0 ? 1 : -1; }
     }
+    // the words are solid too: nobody stands in front of them
+    if (this.text) { const c = this.cv.getBoundingClientRect(), r = this.words; if (!r || r.w !== w) { const R = document.createRange(); let x1 = 0, y1 = 0; for (const e of this.text.querySelectorAll('h2, p, a, button')) { R.selectNodeContents(e); const q = R.getBoundingClientRect(), o = e.getBoundingClientRect(); if (!q.height) continue; x1 = Math.max(x1, Math.max(q.right, /^(A|BUTTON)$/.test(e.tagName) ? o.right : 0) - c.left); y1 = Math.max(y1, o.bottom - c.top); } this.words = { w, x: x1 + 8, y: y1 + 6 }; } const T = this.words;
+      for (const b of this.b) { if (b.in || b.out > 0 || this.hold === b) continue; const ex = b.x - T.x, ey = b.y - (b.type === 'rhubarb' ? b.r * 2.3 : 0) - T.y; if (ex > b.r || ey > b.r) continue; if (ex > 0 && ey > 0 && Math.hypot(ex, ey) > b.r) continue; if (w - T.x > b.r * 2.4 && b.r - ex < b.r - ey) { b.x = T.x + b.r; b.vx = Math.max(Math.abs(b.vx) * 0.6, 60); } else { b.y += b.r - ey; b.vy = Math.max(Math.abs(b.vy) * 0.4, 40); } } }
     for (let i = 0; i < this.b.length; i++) for (let j = i + 1; j < this.b.length; j++) { const a = this.b[i], b = this.b[j]; if (a.in || b.in || a.out > 0 || b.out > 0 || a.toss || b.toss || a.free > 0.5 || b.free > 0.5) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, m = a.r + b.r; if (d >= m) continue; const nx = dx / d, ny = dy / d, o = (m - d) / 2, v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o; if (v < 0) { const k = v * 0.75; a.vx += k * nx; a.vy += k * ny; b.vx -= k * nx; b.vy -= k * ny; if (v < -420) a.shock = b.shock = 0.5; } }
     for (const s of this.wet) { s.vy += g * 0.7 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt; } this.wet = this.wet.filter(s => s.l > 0);
   }

@@ -35,9 +35,9 @@ if (bar) {
   st.on.push((dt, t) => {
     yaw += vy * dt; vy *= Math.exp(-dt * 1.8); if (cur !== last) { last = cur; const back = cur < 3; const to = back ? Math.PI : 0, off = (cur % 3 - 1) * (back ? -0.22 : 0.22), g = to - off; yaw = yaw - Math.round((yaw - g) / 6.2832) * 6.2832; cans.goal = g; vy = 0; cans.ease = 1; }
     if (cans.ease > 0 && Math.abs(vy) < 0.6) { yaw += (cans.goal + 0.0 - yaw) * Math.min(1, dt * 3.4); cans.ease -= dt * 0.6; } else if (Math.abs(vy) >= 0.6) cans.ease = 0; stir = Math.max(0, stir - dt * 0.04);
-    const r = box.getBoundingClientRect(), tilt = 0.34, h = Math.min(r.height * 0.82, r.width * 0.56), R = h / 3.7, cx = r.left + r.width / 2, cy = r.top + r.height / 2, c = Math.cos(yaw), s = Math.sin(yaw), ct = Math.cos(tilt), sn = Math.sin(tilt); const put = (lx, ly, lz) => { const x = lx * c + lz * s, z = -lx * s + lz * c; return [x * R, (ly * ct - z * sn) * R, (ly * sn + z * ct) * R]; };
+    const r = box.getBoundingClientRect(), tilt = 0.34, h = Math.min(r.height * 0.82, r.width * 0.56), R = h / 3.608, cx = r.left + r.width / 2, cy = r.top + r.height / 2, c = Math.cos(yaw), s = Math.sin(yaw), ct = Math.cos(tilt), sn = Math.sin(tilt); const put = (lx, ly, lz) => { const x = lx * c + lz * s, z = -lx * s + lz * c; return [x * R, (ly * ct - z * sn) * R, (ly * sn + z * ct) * R]; };
     cans.forEach((q, i) => { q.up += ((i === cur ? 1 : 0) - q.up) * Math.min(1, dt * 8); const [x, y, z] = put((i % 3 - 1) * 2.08, q.up * 0.95, i < 3 ? -1.08 : 1.08); q.x = cx + x; q.y = cy - y; q.z = z; q.h = h; q.rx = tilt; q.ry = yaw + (i < 3 ? Math.PI : 0); q.p = clamp(stir / 2); glance(q, dt); });
-    const [x, y, z] = put(0, -1.85, 0); carton.g.position.set(cx + x - bar.W / 2, bar.H / 2 - cy + y, z); carton.g.scale.setScalar(R); carton.g.rotation.set(tilt, yaw, 0); carton.g.visible = sh.visible = r.bottom > -200 && r.top < innerHeight + 200; sh.position.set(cx - bar.W / 2, bar.H / 2 - cy - h * 0.62, -h); sh.scale.set(h * 1.5, h * 0.5, 1);
+    const [x, y, z] = put(0, -1.804, 0); carton.g.position.set(cx + x - bar.W / 2, bar.H / 2 - cy + y, z); carton.g.scale.setScalar(R); carton.g.rotation.set(tilt, yaw, 0); carton.g.visible = sh.visible = r.bottom > -200 && r.top < innerHeight + 200; sh.position.set(cx - bar.W / 2, bar.H / 2 - cy - h * 0.62, -h); sh.scale.set(h * 1.5, h * 0.5, 1);
   });
   await run();
 }
