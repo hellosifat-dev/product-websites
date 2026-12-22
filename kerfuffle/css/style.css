@@ -88,3 +88,6 @@ main > section { position: relative; } [data-tone=dark] { color: #fff; } [data-t
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; } .suds { display: none; } }
 html:not(.js) .suds, html:not(.js) .acts button, html:not(.js) .slide, html:not(.js) #menu-btn, html:not(.js) #menu { display: none; } html:not(.js) .nav { display: flex; flex-wrap: wrap; } html:not(.js) .sheet { padding-left: 24vw; }
+
+/* reading and touch */
+::selection { background: var(--d); color: var(--f); }
