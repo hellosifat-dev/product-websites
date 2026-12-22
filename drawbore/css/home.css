@@ -19,3 +19,6 @@
 }
 @media(max-width:400px){.dock{gap:10px}.dock .woods,.dock .cloths{gap:4px}.dock button{width:31px}}
 @media(max-width:900px){.five{align-items:stretch;padding-bottom:84px}.five-n{padding-bottom:4px}.hero .btn{padding:12px 21px;font-size:16px;white-space:nowrap}.hero .btn::before{left:7px}.hero .btn::after{right:7px}.hero .row{flex-wrap:nowrap;gap:9px}.flat .foot{background:#F1EFF8}.flat{gap:50svh}.flat .spot{top:auto;bottom:auto;top:380px;height:calc(50svh - 40px)}}
+/* the colour of the place does not flow down the whole page: it is set on the root, the bar and the dock, and only the dock's buttons take it from there */
+@property --s{syntax:'<color>';inherits:false;initial-value:#C9D6E8}
+.dock *{--s:inherit}

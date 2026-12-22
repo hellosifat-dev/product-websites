@@ -19,7 +19,19 @@ $('#prev').addEventListener('click', () => go(five - 1)); $('#next').addEventLis
 $('.five').addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(five + 1); if (e.key === 'ArrowLeft') go(five - 1); });
 $('#lg').addEventListener('input', (e) => { people = +e.target.value; showLong(); W?.wake(); });
 const SAY = ['It is loose. Anyone could lean on it and regret it.', 'One. The gap is closing.', 'Two. Hear how the note went up?', 'Three. That is it. It will hold a dancing uncle.'];
+// the colour of the place is set only where it is used, so changing it does not restyle the whole page
+const setS = (t) => { for (const e of [root, $('#bar'), $('#dock')]) e?.style.setProperty('--s', t); };
 const dock = $('#dock'), dockCloth = () => dock.classList.toggle('no-c', !(now === 'hero' || now === 'day' || now === 'apart' || (now === 'five' && item(ITEMS[five].id).cloth)));
+
+// The first time the browser paints a new kind of gradient, mask or soft shadow it builds a small program for the graphics card, and on
+// the way down the page that can stop everything for a moment. So once, while the page is idle, a copy of the sections below is painted
+// where nobody can see it (almost fully transparent, no pictures, nothing to click or read), and taken away a second later.
+function primePaint() {
+  const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true'); box.inert = true;
+  box.style.cssText = 'position:fixed;inset:0;overflow:hidden;opacity:.004;pointer-events:none;z-index:2147483646;contain:strict';
+  for (const s of document.querySelectorAll('main > section.s:not(.hero), main > footer')) for (let y = 0; y < Math.min(s.offsetHeight, innerHeight * 4); y += innerHeight) { const c = s.cloneNode(true); c.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id')); c.removeAttribute('id'); c.querySelectorAll('canvas, img, video').forEach((e) => e.replaceWith()); c.style.position = 'absolute'; c.style.inset = `${-y}px 0 auto`; box.append(c); } // each section in screen-high slices
+  document.body.append(box); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { box.replaceWith(); r(); }, 1000))));
+}
 
 /* ---------- which part of the page are we in ---------- */
 const secs = $$('.s').map((el) => ({ el, id: el.dataset.s })); let now = 'hero', k = 0;
@@ -101,7 +113,7 @@ if (hasGL()) {
     if (get('chair').slide === 9) { get('chair').slide = 0; get('chair').root.visible = S.id === 'chair'; }
     for (const q of ['az', 'el', 'w', 'h', 'x', 'fw', 'fh']) d(q, w[q]); if (w.pin) busy = pin.y(w.pin, S, dt) || busy; else { pin.el = null; d('y', w.y); } d('open', w.open, 12); d('pack', w.pack, 3.4); const tx = S.t.distanceTo(w.t); S.t.lerp(w.t, 1 - Math.exp(-K * dt)); if (tx > .001) busy = true;
     const h2 = damp(hour, w.hour, reduced ? 1e3 : 7, dt); if (Math.abs(h2 - w.hour) > .004) busy = true; if (h2 !== hour) { hour = h2; W.hour(hour); }
-    const tt = w.tint || (now === 'hero' || now === 'apart' ? '#C9D6E8' : ''); if (tt !== tint && (now !== 'day' || Math.abs(w.hour - hourT) > .3 || was !== now)) { tint = tt; hourT = w.hour; W.tint(tint); if (was !== now || now !== 'day') root.style.setProperty('--s', tint); was = now; }
+    const tt = w.tint || (now === 'hero' || now === 'apart' ? '#C9D6E8' : ''); if (tt !== tint && (now !== 'day' || Math.abs(w.hour - hourT) > .3 || was !== now)) { tint = tt; hourT = w.hour; W.tint(tint); if (was !== now || now !== 'day') setS(tint); was = now; }
     root.classList.toggle('day-run', now === 'day'); root.classList.toggle('night', now === 'day' && w.hour > 19.15);
     const P = get(S.id), right = V(Math.cos(S.az * Math.PI / 180), 0, -Math.sin(S.az * Math.PI / 180));
     for (const id in made) { const p = made[id]; if (p.root.visible) { p.root.position.x = right.x * p.slide; p.root.position.z = right.z * p.slide * .2; p.root.rotation.z = clamp(-p.lean * .012, -.05, .05); } }
@@ -140,11 +152,11 @@ if (hasGL()) {
   onLook(() => W.wake()); addEventListener('scroll', () => W.wake(), { passive: true }); addEventListener('resize', () => W.wake()); if (arrive < 1) get('chair').arrive(0); else get('chair');
   const c = get('chair').count(); $('#ap-n').textContent = `${c.parts - 1} pieces of wood, one seat and ${c.pins} pegs. Keep scrolling and it will show you the order.`;
   // everything the page will need later is cut and warmed up while nobody is looking, one job at a time
-  const jobs = [() => get('table'), () => W.warm(made.table.root), () => get('daybed'), () => get('stool'), () => get('shelves'), () => { seats().m.forEach((m) => { m.count = 12; }); }, () => oldTop(), () => chairPack(), () => { const m = new THREE.Mesh(made.table.top.m.geometry, oldTop()); m.visible = false; W.scene.add(m); }, () => W.r.compileAsync(W.scene, W.cam), ...['daybed', 'stool', 'shelves'].map((id) => () => W.warm(made[id].root)), () => W.warm(stools.m[0], stools.m[1], lamp, mal, strap, paper)];
+  const jobs = [() => primePaint(), () => get('table'), () => W.warm(made.table.root), () => get('daybed'), () => get('stool'), () => get('shelves'), () => { seats().m.forEach((m) => { m.count = 12; }); }, () => oldTop(), () => chairPack(), () => { const m = new THREE.Mesh(made.table.top.m.geometry, oldTop()); m.visible = false; W.scene.add(m); }, () => W.r.compileAsync(W.scene, W.cam), ...['daybed', 'stool', 'shelves'].map((id) => () => W.warm(made[id].root)), () => W.warm(stools.m[0], stools.m[1], lamp, mal, strap, paper)];
   const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 900 }) : (f) => setTimeout(f, 60), next = async () => { const j = jobs.shift(); if (!j) return; try { await j(); } catch { /* it will be made when it is needed */ } idle(next); }; setTimeout(() => idle(next), first ? 1400 : 300);
 } else { where(); const still = () => { $('.five').style.backgroundImage = `url(img/${ITEMS[five].id}.webp)`; }; still(); $('.five').addEventListener('click', still); addEventListener('scroll', where, { passive: true }); $('#tap-b').addEventListener('click', () => { taps = (taps + 1) % 4; $('#tap-say').textContent = SAY[taps]; }); }
 if (REEL) { // a hands-off run through the page: ?reel
   const y = (s, f = 0) => $('.' + s).offsetTop + f * innerHeight, tap = (s) => () => $(s).click(), seat = (v) => () => { $('#lg').value = v; $('#lg').dispatchEvent(new Event('input')); }, T = [[1.7, 0], [1.1, () => y('apart', .5)], [1.7, () => y('apart', 2.05)], [.9, () => y('five')], [.75, null, tap('#next')], [.75, null, tap('#next')], [1, () => y('tap')], [.5, null, tap('#tap-b')], [.5, null, tap('#tap-b')], [.7, null, tap('#tap-b')], [1, () => y('long')], [1, null, seat(10)], [.8, () => y('day')], [2.8, () => y('day', 2.6)], [.9, () => y('marks')], [1.7, null, tap('#sand-b')], [1.1, () => y('flat')], [1.2, null, tap('#flat-b')]];
   root.classList.add('reel'); let i = -1, t0 = 0, from = 0, to = 0; const e = (t) => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, step = (n) => { if (i < 0 || n - t0 > T[i][0] * 830) { if (++i >= T.length) { root.dataset.reel = Math.round(n); return; } t0 = n; from = scrollY; to = T[i][1] === null ? from : typeof T[i][1] === 'function' ? T[i][1]() : 0; T[i][2]?.(); } if (to !== from) scrollTo(0, from + (to - from) * e(Math.min(1, (n - t0) / (T[i][0] * 830)))); requestAnimationFrame(step); }; addEventListener('load', () => setTimeout(() => requestAnimationFrame(step), 300));
 }
-if (!W) addEventListener('scroll', () => { const t = { hero: '#C9D6E8', apart: '#C9D6E8', five: ITEMS[five].tint, tap: '#E9D0CC', long: '#EFDDA2', day: '#CFDCE9', marks: '#D3DCBC', flat: '#D1C9E4' }[now]; root.style.setProperty('--s', t); }, { passive: true });
+if (!W) addEventListener('scroll', () => { const t = { hero: '#C9D6E8', apart: '#C9D6E8', five: ITEMS[five].tint, tap: '#E9D0CC', long: '#EFDDA2', day: '#CFDCE9', marks: '#D3DCBC', flat: '#D1C9E4' }[now]; setS(t); }, { passive: true });
