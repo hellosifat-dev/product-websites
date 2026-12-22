@@ -122,3 +122,6 @@ input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; hei
 .win .still { object-position: 68% 50%; } .organ .still { width: 140%; max-width: none; left: -38.9%; right: auto; }
 html:not(.js) .spray, html:not(.js) .slide, html:not(.js) .clock, html:not(.js) .pane-all { display: none; } html:not(.js) .journey { height: auto; } html:not(.js) .find { position: static; opacity: 1; visibility: visible; transform: none; margin: 10px; } html:not(.js) #menu { position: static; visibility: visible; } html:not(.js) .liquid { transform: none; } html:not(.js) .menu-in li { opacity: 1; transform: none; } html:not(.js) #menu-btn, html:not(.js) .breath { display: none; }
 @media print { #glass, .top, #menu, .breath, .pane { display: none !important; } }
+
+/* reading and touch */
+::selection { background: var(--honey); color: var(--ink); }
