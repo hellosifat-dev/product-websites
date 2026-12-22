@@ -136,3 +136,8 @@ select { appearance: none; min-height: 46px; padding: 6px 38px 6px 14px; backgro
 @media (max-height: 760px) and (min-width: 801px) { .hero-copy h1 { font-size: clamp(44px, 5.2vw, 80px); } .foot-in { gap: 14px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transition-delay: 0s !important; } @view-transition { navigation: none; } }
 .reel .hdr { opacity: 0; }
+
+/* reading and touch */
+.us { background: color-mix(in srgb, var(--red) 86%, #000); }
+.tape-size { color: #b3220f; }
+@media (max-width: 800px) { select { font-size: 16px; } button.link { min-height: 44px; } }
