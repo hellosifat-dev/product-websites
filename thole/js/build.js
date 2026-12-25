@@ -1,5 +1,5 @@
 // Make yours: five choices, the watch turns to show the one you are on.
-import { $, $$, root, esc, phone, store, initForm, reduced } from './core.js';
+import { $, $$, root, esc, phone, store, initForm, reduced, tint } from './core.js';
 import { Stage, BASE } from './stage.js';
 import { DIALS, STRAPS, CASES, HANDS, PRICE, by, money } from './data.js';
 const q = new URLSearchParams(location.search), has = (l, id, d) => l.some(x => x.id === id) ? id : d, old = store.get('mine', {}), WORDS = 28;
@@ -18,7 +18,7 @@ function panel() {
   const now = by(t[2], S[tab]); box.innerHTML = `<div class="opts">${t[2].map(o => `<button class="opt" type="button" data-id="${o.id}" aria-pressed="${o.id === S[tab]}" ><img src="img/${tab}-${o.id === 'match' ? 'match-' + S.dial : o.id}.webp" alt="" width="108" height="108"><span>${o.name}</span></button>`).join('')}</div><p>${now.says ? now.says + '.'.repeat(/[.]$/.test(now.says) ? 0 : 1) : (now.price ? `Adds ${money(now.price)}.` : tab === 'strap' ? 'Vegetable-tanned leather, 20 mm wide. Included.' : 'Filled with lume, so they glow in the dark.')}${now.says && now.price ? ` Adds ${money(now.price)}.` : ''}</p>`;
 }
 function show() {
-  const d = by(DIALS, S.dial), h = by(HANDS, S.hands), s = by(STRAPS, S.strap), c = by(CASES, S.case); root.style.setProperty('--ground', d.ground); $('#price').textContent = money(total());
+  const d = by(DIALS, S.dial), h = by(HANDS, S.hands), s = by(STRAPS, S.strap), c = by(CASES, S.case); tint(d); $('#price').textContent = money(total());
   $('#sum').innerHTML = [['Dial', d.name], ['Hands', h.id === 'match' ? 'To suit the dial' : h.name], ['Strap', s.name + ' leather'], ['Case', c.name + ', 38 mm'], ['On the back', S.words.trim() || 'Wind me every morning']].map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('') + `<dt class="total">Total</dt><dd class="total">${money(total())}</dd>`;
   stage?.floor(d.ground); stage?.wear(d.id, s.id, h.color, c.color); store.set('mine', S); store.set('dial', S.dial); store.set('words', S.words.trim()); history.replaceState(null, '', '?' + params());
 }

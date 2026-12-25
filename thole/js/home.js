@@ -1,5 +1,5 @@
 // The front page: one watch, seven places it is looked at from.
-import { $, $$, root, reduced, phone, clamp, mix, smooth, spring, hoursText, holdToWind, turn, winding, sound, store, FULL } from './core.js';
+import { $, $$, root, reduced, phone, clamp, mix, smooth, spring, hoursText, holdToWind, turn, winding, sound, store, FULL, tint } from './core.js';
 import { Stage, timeline } from './stage.js';
 import { DIALS, by } from './data.js';
 const T = Math.PI * 2, clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -23,7 +23,7 @@ $('#remind').addEventListener('click', () => {
 /* ---------- dials ---------- */
 let stage = null; const pots = $('#pots');
 pots.innerHTML = DIALS.map(d => `<button type="button" data-id="${d.id}" aria-label="${d.name} dial"><img src="img/dial-${d.id}.webp" alt="" width="96" height="96"></button>`).join('');
-function choose(id, save = true) { const d = by(DIALS, id); $('#dial-name').textContent = d.name; $('#dial-says').textContent = d.says; $('#dial-go').href = `build.html?dial=${d.id}`; root.style.setProperty('--ground', d.ground); $$('button', pots).forEach(b => b.setAttribute('aria-pressed', b.dataset.id === d.id)); stage?.floor(d.ground); stage?.wear(d.id); if (save) store.set('dial', d.id); }
+function choose(id, save = true) { const d = by(DIALS, id); $('#dial-name').textContent = d.name; $('#dial-says').textContent = d.says; $('#dial-go').href = `build.html?dial=${d.id}`; tint(d); $$('button', pots).forEach(b => b.setAttribute('aria-pressed', b.dataset.id === d.id)); stage?.floor(d.ground); stage?.wear(d.id); if (save) store.set('dial', d.id); }
 pots.addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.id); }); choose(store.get('dial', 'marmalade'), false);
 
 /* ---------- the stage ---------- */

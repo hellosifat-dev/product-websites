@@ -54,3 +54,6 @@ export function tick(hz = 4200, vol = 0.12) {
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = 5; g.gain.value = vol * 6; s.connect(f).connect(g).connect(ac.destination); s.start(); } catch (e) { /* silent */ }
 }
 chrome();
+
+/* the page takes its colours from the dial */
+export const tint = d => { const lum = parseInt(d.ground.slice(3, 5), 16); for (const [k, v] of [['--ground', d.ground], ['--ink', d.words], ['--btn', d.btn], ['--btn-ink', d.btnInk], ['--hot', d.hot], ['--sheet-mix', lum < 110 ? '#04161a 26%' : '#fff 40%']]) root.style.setProperty(k, v); const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = d.ground; };

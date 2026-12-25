@@ -1,8 +1,8 @@
 // The works: put them in one at a time, in the order a watchmaker would.
-import { $, $$, root, phone, store, reduced, clamp, spring } from './core.js';
+import { $, $$, root, phone, store, reduced, clamp, spring, tint } from './core.js';
 import { Stage, BASE } from './stage.js';
 import { DIALS, PARTS, by } from './data.js';
-const d = by(DIALS, store.get('dial', 'marmalade')); root.style.setProperty('--ground', d.ground);
+const d = by(DIALS, store.get('dial', 'marmalade')); tint(d);
 let i = 0, stage = null; const N = PARTS.length, track = $('#track'); track.innerHTML = PARTS.map((p, k) => `<button type="button" data-k="${k}" aria-label="${p.name}"></button>`).join('');
 const drop = {}; PARTS.forEach((p, k) => { drop[k] = k ? 1 : 0; });
 function show(k) {

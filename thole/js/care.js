@@ -1,8 +1,8 @@
 // Care: is it keeping time, and what to do if it is not.
-import { $, root, esc, phone, store, clamp, initForm, reduced } from './core.js';
+import { $, root, esc, phone, store, clamp, initForm, reduced, tint } from './core.js';
 import { Stage, BASE } from './stage.js';
 import { DIALS, by } from './data.js';
-const d = by(DIALS, store.get('dial', 'marmalade')); root.style.setProperty('--ground', d.ground); const off = $('#off'), days = $('#days'), way = $('#way');
+const d = by(DIALS, store.get('dial', 'marmalade')); tint(d); const off = $('#off'), days = $('#days'), way = $('#way');
 function show() {
   const v = parseFloat(off.value), n = parseFloat(days.value), ok = v >= 0 && n > 0, r = ok ? v / n * (way.value === 'slow' ? -1 : 1) : 0, a = Math.abs(r); $('#needle').style.transform = `rotate(${clamp(r, -30, 30) / 30 * 70}deg)`;
   $('#rate').textContent = !ok ? 'Put in both numbers' : a < 0.05 ? 'Spot on' : `${a < 10 ? a.toFixed(1) : Math.round(a)} seconds a day ${r > 0 ? 'fast' : 'slow'}`;
