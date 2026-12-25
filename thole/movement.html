@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The works, from Thole</title>
+<meta name="description" content="Take the Thole movement apart one piece at a time and see what each wheel does, how many teeth it has and how fast it turns.">
+<link rel="canonical" href="https://thole.sifat.codes/movement.html">
+<meta name="theme-color" content="#C3D4C8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2316245C'/%3E%3Ccircle cx='32' cy='32' r='25' fill='%23E06A12'/%3E%3Cpath d='M32 34V14M32 34l13 8' stroke='%2316245C' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='34' r='4' fill='%2316245C'/%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Thole"><meta property="og:title" content="The works, from Thole"><meta property="og:description" content="Take the Thole movement apart one piece at a time and see what each wheel does, how many teeth it has and how fast it turns."><meta property="og:url" content="https://thole.sifat.codes/movement.html"><meta property="og:image" content="https://thole.sifat.codes/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The works, from Thole"><meta name="twitter:description" content="Take the Thole movement apart one piece at a time and see what each wheel does, how many teeth it has and how fast it turns."><meta name="twitter:image" content="https://thole.sifat.codes/og.jpg">
+<script>(function(d,s){d.classList.add('js');try{if(s.getItem('thole-open')){d.classList.add('opening');s.removeItem('thole-open')}}catch(e){}})(document.documentElement,sessionStorage)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hepta+Slab:wght@100..900&amp;family=Schibsted+Grotesk:wght@500;600&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="vendor/three.min.js"><link rel="preload" href="model/watch.bin" as="fetch" crossorigin>
+</head>
+<body class="inner works">
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="bench" aria-hidden="true"></canvas>
+<picture><source media="(max-width: 799px)" srcset="img/still-phone.webp"><img class="still" src="img/still.webp" alt="" loading="lazy"></picture>
+<header class="top">
+  <a class="brand" href="./">Thole</a>
+  <nav class="nav" aria-label="Main"><a href="build.html">Make yours</a><a href="movement.html" aria-current="page">The works</a><a href="size.html">Try the size</a><a href="care.html">Care</a></nav>
+  <button class="gauge" type="button" title="Hold to wind"><svg viewBox="0 0 34 34" aria-hidden="true"><path class="tr" pathLength="75" d="M6.400 27.600A15 15 0 1 1 27.600 27.600"/><path class="fi" pathLength="75" d="M6.400 27.600A15 15 0 1 1 27.600 27.600"/><path class="nd" d="M17 17V8"/></svg><b>Stopped</b></button>
+  <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
+</header>
+<nav id="menu" aria-label="Full menu"><ul><li><a href="./">The watch</a></li><li><a href="build.html">Make yours</a></li><li><a href="movement.html">The works</a></li><li><a href="size.html">Try the size</a></li><li><a href="care.html">Care</a></li></ul><p>14 Seagate, Dundee<br><a href="tel:+441632960138">01632 960 138</a></p></nav>
+<main id="main" tabindex="-1">
+<section class="fit sec" data-tone="day" aria-labelledby="h1">
+  <div class="txt"><h1 class="mid" id="h1">Put it together</h1><div aria-live="polite"><h2 id="p-name">The main plate</h2><p class="fact" id="p-fact"></p><p class="say" id="p-what"></p></div><div class="track" id="track" role="group" aria-label="Parts, in the order they go in"></div><div class="acts"><button class="btn" id="next" type="button">Next</button><button class="btn plain" id="prev" type="button">Take it out</button></div></div>
+</section>
+<section class="turns" data-tone="ink" aria-labelledby="h2">
+  <h2 id="h2">How far does each one go?</h2><div class="span" id="span" role="group" aria-label="Length of time"></div>
+  <table><caption class="hide">Turns of each wheel in the time chosen</caption><tbody id="rows"></tbody></table>
+</section>
+</main>
+<footer class="foot" data-tone="ink">
+  <div><a class="brand" href="./">Thole</a><p>To thole is to put up with something, patiently, for a long time. It is a Scots word. We thought it suited a watch.</p></div>
+  <div><h2>The workshop</h2><p>14 Seagate<br>Dundee DD1 2EQ<br>Open Tuesday to Saturday, 10 to 4</p></div>
+  <div><h2>Ask us</h2><ul><li><a href="mailto:bench@thole.example">bench@thole.example</a></li><li><a href="tel:+441632960138">01632 960 138</a></li></ul></div>
+  <div><h2>Look around</h2><ul><li><a href="build.html">Make yours</a></li><li><a href="movement.html">The works</a></li><li><a href="size.html">Try the size</a></li><li><a href="care.html">Care</a></li></ul></div>
+  <div class="foot-end"><span>© 2026 Thole</span><a href="https://sifat.codes/">Website by Sifat Ahmed</a></div>
+</footer>
+<div class="iris" aria-hidden="true"></div>
+<script type="module" src="js/movement.js"></script>
+</body>
+</html>
