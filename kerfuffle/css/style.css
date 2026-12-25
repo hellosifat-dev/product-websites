@@ -99,3 +99,7 @@ html:not(.js) .suds, html:not(.js) .acts button, html:not(.js) .slide, html:not(
 
 /* reading and touch */
 ::selection { background: var(--d); color: var(--f); }
+
+/* smallest phones: long words wrap inside their column */
+.foot > *, .vend > *, .machine > * { min-width: 0; }
+@media (max-width: 345px) { .cell span { font-size: 11px; gap: 2px; } .cell b { padding: 0 3px; } }

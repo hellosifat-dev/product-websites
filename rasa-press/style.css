@@ -95,7 +95,7 @@ html:not(.js) .curtain { display: none; }
 html.js:not(.static-stage) .stage-track { height: 500vh; height: 500svh; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(120% 90% at 50% 52%, var(--hi), var(--lo)); color: var(--hero-ink); transition: background .6s; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
-.stage-fx { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 95% at 50% 48%, transparent 52%, rgba(25, 0, 12, .26) 100%); }
+.stage-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(130% 95% at 50% 48%, transparent 52%, rgba(25, 0, 12, .26) 100%); }
 .stage-fx::after { content: ''; position: absolute; inset: -60px; opacity: .16; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain 1.2s steps(6) infinite; }
@@ -521,4 +521,11 @@ html.cart-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+/* smallest phones: the delivery table and the word on the stage fit the screen */
+@media (max-width: 345px) {
+  .deliv-left { min-width: 0; }
+  .zones tbody th, .zones td { white-space: normal; }
+  #fallback-word { font-size: 70px; }
 }

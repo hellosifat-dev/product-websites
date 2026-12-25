@@ -545,3 +545,6 @@ h2 { font: 500 clamp(40px, 4.4vw, 78px)/1.02 var(--display); letter-spacing: -.0
   .discovery, .gift, .faq, .contact, .p-notes { grid-template-columns: minmax(0, 1fr); }
 }
 .site-nav a { min-width: 44px; justify-content: center; }
+
+/* smallest phones: the gift card grows with its words */
+@media (max-width: 345px) { .gift-card { aspect-ratio: auto; min-width: 0; transform: none; } .p-wear div { grid-template-columns: 92px minmax(0, 1fr); } }

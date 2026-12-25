@@ -141,3 +141,6 @@ select { appearance: none; min-height: 46px; padding: 6px 38px 6px 14px; backgro
 .us { background: color-mix(in srgb, var(--red) 86%, #000); }
 .tape-size { color: #b3220f; }
 @media (max-width: 800px) { select { font-size: 16px; } button.link { min-height: 44px; } }
+
+/* smallest phones: the menu button stays on screen */
+@media (max-width: 345px) { .brand { font-size: 20px; } .burger { gap: 7px; padding: 0 10px; } }
