@@ -202,6 +202,9 @@ input[type='range']::-moz-range-thumb { width: 30px; height: 30px; border-radius
 @keyframes open { from { --r: 0px; visibility: visible; } to { --r: 130vmax; visibility: hidden; } }
 .still { display: none; }
 .no-gl .still { display: block; position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+/* the still picture is always the orange one, so the page keeps its colours */
+:root.no-gl { --ground: #0f4650 !important; --ink: #eaf3ef !important; --btn: #f07d26 !important; --btn-ink: #200e03 !important; --hot: #ff9a4d !important; --sheet-mix: #04161a 26% !important; }
+.no-gl #bench { display: none; }
 .no-gl .tags, .no-gl .crown-hit { display: none; }
 
 /* ---------- phone: the watch above, the words on the bench drawer below ---------- */
