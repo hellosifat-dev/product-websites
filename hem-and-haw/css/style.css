@@ -144,3 +144,6 @@ select { appearance: none; min-height: 46px; padding: 6px 38px 6px 14px; backgro
 
 /* smallest phones: the menu button stays on screen */
 @media (max-width: 345px) { .brand { font-size: 20px; } .burger { gap: 7px; padding: 0 10px; } }
+
+/* short phones: the cover already prints this line, so the heading must not lie on top of it */
+@media (max-width: 800px) and (max-height: 770px) and (orientation: portrait) { .hero-copy h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
